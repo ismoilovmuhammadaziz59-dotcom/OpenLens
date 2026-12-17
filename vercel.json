@@ -1,0 +1,140 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node scripts/build-vercel.mjs",
+  "outputDirectory": "vercel-dist",
+  "installCommand": "",
+  "rewrites": [
+    {
+      "source": "/api/diversity",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/diversity"
+    },
+    {
+      "source": "/api/sqb",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/sqb"
+    },
+    {
+      "source": "/api/validation",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/validation"
+    },
+    {
+      "source": "/api/trends",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/trends"
+    },
+    {
+      "source": "/api/relationships",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/relationships"
+    },
+    {
+      "source": "/api/search",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/search"
+    },
+    {
+      "source": "/api/archive/status",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/archive/status"
+    },
+    {
+      "source": "/api/archive/export",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/archive/export"
+    },
+    {
+      "source": "/api/archive",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/archive"
+    },
+    {
+      "source": "/api/evidence",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/evidence"
+    },
+    {
+      "source": "/api/bank-disclosures",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/bank-disclosures"
+    },
+    {
+      "source": "/api/risk-study",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/risk-study"
+    },
+    {
+      "source": "/api/external-context",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/external-context"
+    },
+    {
+      "source": "/api/cbu-feed",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/cbu-feed"
+    },
+    {
+      "source": "/api/quality",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/quality"
+    },
+    {
+      "source": "/api/model-study",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/model-study"
+    },
+    {
+      "source": "/api/cases",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/cases"
+    },
+    {
+      "source": "/api/intelligence",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/intelligence"
+    },
+    {
+      "source": "/api/reports",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/reports"
+    },
+    {
+      "source": "/api/records",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/records"
+    },
+    {
+      "source": "/api/pilot/status",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/pilot/status"
+    },
+    {
+      "source": "/downloads/study-results.json",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/downloads/study-results.json"
+    },
+    {
+      "source": "/downloads/review-results.json",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/downloads/review-results.json"
+    },
+    {
+      "source": "/OpenLens-Study.pdf",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/OpenLens-Study.pdf"
+    },
+    {
+      "source": "/OpenLens-Replication.zip",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/OpenLens-Replication.zip"
+    },
+    {
+      "source": "/OpenLens-Agreement-Replication.zip",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/OpenLens-Agreement-Replication.zip"
+    },
+    {
+      "source": "/OpenLens-Review.zip",
+      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/OpenLens-Review.zip"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/:path*",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        }
+      ]
+    }
+  ]
+}
