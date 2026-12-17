@@ -1,0 +1,150 @@
+{
+  "total": {
+    "n": 6038,
+    "z": 59,
+    "iqr": 109,
+    "both": 59,
+    "union": 109
+  },
+  "sources": [
+    {
+      "name": "DXMAP",
+      "raw": 101,
+      "n": 81,
+      "z": 3,
+      "iqr": 7,
+      "both": 3,
+      "union": 7,
+      "without": {
+        "n": 5957,
+        "z": 56,
+        "iqr": 102,
+        "both": 56,
+        "union": 102
+      }
+    },
+    {
+      "name": "Navoiyuran",
+      "raw": 5052,
+      "n": 4981,
+      "z": 50,
+      "iqr": 91,
+      "both": 50,
+      "union": 91,
+      "without": {
+        "n": 1057,
+        "z": 9,
+        "iqr": 18,
+        "both": 9,
+        "union": 18
+      }
+    },
+    {
+      "name": "SQB",
+      "raw": 398,
+      "n": 396,
+      "z": 5,
+      "iqr": 7,
+      "both": 5,
+      "union": 7,
+      "without": {
+        "n": 5642,
+        "z": 54,
+        "iqr": 102,
+        "both": 54,
+        "union": 102
+      }
+    },
+    {
+      "name": "Turonbank",
+      "raw": 596,
+      "n": 580,
+      "z": 1,
+      "iqr": 4,
+      "both": 1,
+      "union": 4,
+      "without": {
+        "n": 5458,
+        "z": 58,
+        "iqr": 105,
+        "both": 58,
+        "union": 105
+      }
+    }
+  ],
+  "methods": [
+    "Z",
+    "IQR",
+    "Forest",
+    "LOF"
+  ],
+  "budget": 121,
+  "overlap": [
+    [
+      121,
+      102,
+      51,
+      40
+    ],
+    [
+      102,
+      121,
+      45,
+      42
+    ],
+    [
+      51,
+      45,
+      121,
+      27
+    ],
+    [
+      40,
+      42,
+      27,
+      121
+    ]
+  ],
+  "seedOverlap": 111,
+  "supplier": [
+    {
+      "name": "Navoiyuran",
+      "n": 5052,
+      "known": 2803,
+      "groups": 435,
+      "repeat": 213,
+      "knownValue": 0.7842211859422338,
+      "top": 0.2170048008438348,
+      "topAll": 0.1701797622729104
+    },
+    {
+      "name": "SQB",
+      "n": 398,
+      "known": 133,
+      "groups": 101,
+      "repeat": 23,
+      "knownValue": 0.22537041153695142,
+      "top": 0.24194100504040925,
+      "topAll": 0.05452634387362067
+    },
+    {
+      "name": "Turonbank",
+      "n": 596,
+      "known": 335,
+      "groups": 163,
+      "repeat": 63,
+      "knownValue": 0.756152097257843,
+      "top": 0.6927913896028582,
+      "topAll": 0.5238556622103767
+    }
+  ],
+  "versions": [
+    "3.12.16",
+    "2.3.5",
+    "1.8.0"
+  ],
+  "hashes": {
+    "study-input.csv": "253dc96ef1f8148dcc40bdeb7fd218229bb055ed57a702d9d5bc8ee108162377",
+    "supplier-groups.csv": "b1e2fc3e9dd1d0ea50665dcb4cf46bd5b40c823c7e126686a6833cafee56ecdd"
+  }
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenLens — Public spending intelligence</title>
+<meta name="description" content="Explore simulated public expenditure data and transparent statistical anomaly flags.">
+<link rel="stylesheet" href="style.css">
+<link id="modernTheme" rel="stylesheet" href="modern-demo.css"></head>
+<body>
+<aside class="sidebar">
+  <div class="brand"><span class="mark"><span></span></span><div>OpenLens<small>CIVIC DATA LAB</small></div></div>
+  <div class="nav-label">WORKSPACE</div><a href="index.html" class="nav" style="text-decoration:none">▣ &nbsp; Real procurement data</a>
+  <nav aria-label="Main navigation">
+    <button class="nav active" data-view="overview"><span class="navicon">▦</span> Overview</button>
+    <button class="nav" data-view="explorer"><span class="navicon">▤</span> Data explorer</button>
+    <button class="nav" data-view="alerts"><span class="navicon">◇</span> Anomalies <span id="navCount" class="nav-count"></span></button>
+    <button class="nav" data-view="method"><span class="navicon">◎</span> Methodology</button>
+  </nav>
+  <div class="sidebar-bottom"><div class="demo-tag"><span></span> Demonstration mode</div><p>Explore synthetic records, not actual government spending.</p><div class="side-divider"></div><small>OpenLens · Civic technology</small></div>
+</aside>
+<main>
+  <header class="topbar"><div class="breadcrumbs">Workspace <span>/</span> <strong id="crumb">Overview</strong></div><button id="export" class="secondary">↓ &nbsp; Export CSV</button></header>
+  <div class="content">
+    <div class="hero"><div><div class="eyebrow">UZBEKISTAN · DEMONSTRATION DATA</div><h1 id="pageTitle">Public spending overview</h1><p id="pageSubtitle">Understand how expenditures are distributed and identify patterns worth reviewing.</p></div><div class="dataset"><span class="dot"></span> Sample dataset <span class="muted">2024–2026</span></div></div>
+    <div class="notice"><span class="notice-icon">i</span><div><strong>Demonstration data only.</strong> All financial records are simulated. Statistical anomalies are not evidence of corruption or misconduct.</div><button class="text-btn" id="learn">How it works</button></div>
+    <section class="filters" aria-label="Data filters">
+      <label>Year<select id="year"><option value="all">All years</option></select></label>
+      <label>Region<select id="region"><option value="all">All regions</option></select></label>
+      <label>Sector<select id="sector"><option value="all">All sectors</option></select></label>
+      <button class="reset" id="reset">↻ &nbsp; Reset filters</button><span class="filterCount" id="filterCount"></span>
+    </section>
+    <section id="overview">
+      <div class="metrics">
+        <article class="metric"><div class="metric-head">Total expenditure <span class="metric-icon">∑</span></div><div class="metric-value" id="total"></div><div class="metric-foot">UZS · filtered records</div></article>
+        <article class="metric"><div class="metric-head">Records analyzed <span class="metric-icon">▤</span></div><div class="metric-value" id="count"></div><div class="metric-foot" id="covered"></div></article>
+        <article class="metric"><div class="metric-head">Median expenditure <span class="metric-icon">≈</span></div><div class="metric-value" id="median"></div><div class="metric-foot">UZS per record</div></article>
+        <article class="metric flag-metric"><div class="metric-head">Review flags <span class="metric-icon amber">◇</span></div><div class="metric-value" id="flagged"></div><div class="metric-foot" id="flagRate"></div></article>
+      </div>
+      <div class="charts">
+        <article class="panel trend-panel"><div class="panel-top"><div><h2>Expenditure over time</h2><p>Monthly totals · billion UZS</p></div><span class="legend"><i></i> Expenditure</span></div><div class="canvas-wrap"><canvas id="trend" role="img" aria-label="Monthly expenditure trend"></canvas><div id="trendTip" class="tooltip" hidden></div></div></article>
+        <article class="panel"><div class="panel-top"><div><h2>Spending by sector</h2><p>Share of total expenditure</p></div></div><div class="donut-wrap"><div id="donut" class="donut"><div><strong id="donutTotal"></strong><small>Total UZS</small></div></div><div id="sectorLegend" class="sector-legend"></div></div></article>
+      </div>
+      <div class="charts lower">
+        <article class="panel"><div class="panel-top"><div><h2>Regional expenditure</h2><p>Largest totals · billion UZS</p></div><span class="subtle-tag">Top 6</span></div><div id="regionBars" class="bars"></div></article>
+        <article class="panel"><div class="panel-top"><div><h2>Notable anomalies</h2><p>Records with the highest review scores</p></div><button class="text-btn" data-go="alerts">View all</button></div><div id="topFlags"></div><div class="note">Flagged records require context and human review.</div></article>
+      </div>
+    </section>
+    <section id="explorer" hidden><article class="panel full-panel"><div class="panel-top"><div><h2>Expenditure records</h2><p>Search and inspect individual synthetic transactions.</p></div><button class="secondary" data-export>↓ Export filtered CSV</button></div><div class="table-controls"><input id="search" type="search" placeholder="Search ID, region, sector…" aria-label="Search records"><label class="check"><input id="onlyFlags" type="checkbox"> Flagged only</label><span id="recordLabel" class="muted"></span></div><div class="table-scroll"><table><thead><tr><th>Record ID</th><th>Date</th><th>Region</th><th>Sector</th><th><button class="sort" id="sortAmt">Amount (UZS) ↕</button></th><th>Review status</th><th></th></tr></thead><tbody id="records"></tbody></table></div><div class="pager"><button id="prev" class="secondary">Previous</button><span id="pageLabel"></span><button id="next" class="secondary">Next</button></div></article></section>
+    <section id="alerts" hidden><article class="panel full-panel"><div class="panel-top"><div><h2>Statistical anomaly review</h2><p>Compare each record against similar synthetic expenditures.</p></div><span class="subtle-tag warning">Human review required</span></div><div class="threshold"><div><label for="threshold">Detection threshold</label><p>Lower thresholds surface more records; higher thresholds prioritize extreme values.</p></div><input id="threshold" type="range" min="2" max="6" step=".25" value="3.5"><strong id="thresholdValue">3.50</strong></div><div class="alert-summary"><strong id="alertTotal"></strong><span> flagged records in the current filters</span></div><div class="table-scroll"><table><thead><tr><th>Record</th><th>Region / Sector</th><th>Amount</th><th>Peer median</th><th>Robust Z-score</th><th></th></tr></thead><tbody id="alertsBody"></tbody></table></div></article></section>
+    <section id="method" hidden><article class="panel full-panel methodology"><h2>About the analysis</h2><p>OpenLens is a civic technology prototype designed to make public expenditure data easier to explore. This version uses a deterministic synthetic dataset, not government records.</p><h3>How anomaly detection works</h3><ol><li>Group records by sector and year, creating a consistent comparison baseline.</li><li>Calculate each group's median and median absolute deviation (MAD).</li><li>Calculate a robust Z-score: <code>0.6745 × (amount − median) / MAD</code>.</li><li>Flag unusually high values when the score meets or exceeds the selected threshold (default 3.5).</li></ol><p>When MAD is zero or a group has fewer than five records, its scores are withheld. Filters affect the displayed results, not the peer baseline.</p><h3>Interpretation and limitations</h3><p>A flag is a statistical signal, not a conclusion. Legitimate costs vary by location, project scope, timing and other factors. This simple model does not account for all such variables. It detects high outliers only, and cannot establish fraud or wrongdoing.</p><h3>Data provenance</h3><p>Records are generated locally from a fixed seed, with invented amounts across years, regions and sectors. No real agencies, suppliers or individuals are named. CSV exports preserve a synthetic-data marker and the computed review score.</p><button class="secondary" data-export>↓ Download demonstration dataset</button></article></section>
+    <footer>OpenLens <span>·</span> Transparent by design <span>·</span> Prototype — synthetic data only</footer>
+  </div>
+</main>
+<dialog id="detail"><div class="dialog-head"><div><div class="eyebrow">SYNTHETIC EXPENDITURE</div><h2 id="detailTitle"></h2></div><button id="closeDetail" class="secondary" aria-label="Close record details">✕</button></div><div id="detailBody"></div></dialog>
+<script src="app.js"></script>
+</body></html>

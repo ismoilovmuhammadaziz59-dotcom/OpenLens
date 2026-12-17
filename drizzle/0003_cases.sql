@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS official_cases (id TEXT PRIMARY KEY, payload TEXT NOT NULL);

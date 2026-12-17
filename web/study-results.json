@@ -1,0 +1,101 @@
+{
+  "study": "OpenLens exploratory method agreement, 2026-12-15 frozen snapshot",
+  "inputHashes": {
+    "navoiyuran.json": "e3b20f712c3f1fa6c738cc344370df0d54e96a113550ee0106b0d78c631ec84c",
+    "sqb.json": "9f6af7707e93b556e30e5363ce3f089814e2a41b1d8f9e4667f2f97644151450",
+    "records.json": "9a140a5aa24e75a7a1c2f765d7c446b0a3bf7a423372f340195cda9203e552ca",
+    "intelligence.json": "a50b05dbedb3b43a1a37a5f1c7121ef32af7ae9fc58bcf61d3208e8524414c48"
+  },
+  "cohorts": [
+    {
+      "dataset": "Navoiyuran",
+      "rows": 5052,
+      "eligible": 4981,
+      "z": 50,
+      "iqr": 91,
+      "both": 50,
+      "z25": 96,
+      "z45": 36,
+      "iqr3": 41,
+      "small_groups": 71,
+      "degenerate": 0,
+      "union": 91,
+      "jaccard": 0.5495,
+      "unscored": 71
+    },
+    {
+      "dataset": "SQB",
+      "rows": 398,
+      "eligible": 396,
+      "z": 5,
+      "iqr": 7,
+      "both": 5,
+      "z25": 10,
+      "z45": 2,
+      "iqr3": 0,
+      "small_groups": 2,
+      "degenerate": 0,
+      "union": 7,
+      "jaccard": 0.7143,
+      "unscored": 2
+    },
+    {
+      "dataset": "Turonbank",
+      "rows": 596,
+      "eligible": 580,
+      "z": 1,
+      "iqr": 4,
+      "both": 1,
+      "z25": 9,
+      "z45": 1,
+      "iqr3": 1,
+      "small_groups": 16,
+      "degenerate": 0,
+      "union": 4,
+      "jaccard": 0.25,
+      "unscored": 16
+    },
+    {
+      "dataset": "DXMAP",
+      "rows": 101,
+      "eligible": 81,
+      "z": 3,
+      "iqr": 7,
+      "both": 3,
+      "z25": 7,
+      "z45": 2,
+      "iqr3": 2,
+      "small_groups": 20,
+      "degenerate": 0,
+      "union": 7,
+      "jaccard": 0.4286,
+      "unscored": 20
+    }
+  ],
+  "total": {
+    "rows": 6147,
+    "eligible": 6038,
+    "z": 59,
+    "iqr": 109,
+    "both": 59,
+    "z25": 122,
+    "z45": 41,
+    "iqr3": 44,
+    "small_groups": 109,
+    "degenerate": 0,
+    "union": 109,
+    "jaccard": 0.5413,
+    "unscored": 109
+  },
+  "minPeers": 20,
+  "methods": {
+    "robust": "positive modified z > 3.5 on log10 amounts",
+    "iqr": "log10 amount > Q3 + 1.5 \u00d7 IQR"
+  },
+  "limits": [
+    "Retrospective same-cohort leave-one-out comparisons; not future prediction.",
+    "Both methods evaluated on identical eligible rows. No known fraud labels; agreement is not accuracy.",
+    "Contract totals are not comparable unit prices or proof of overpricing. Source-specific sample, not national coverage.",
+    "Thresholds chosen as descriptive conventions; sensitivity analysis is exploratory, not preregistered."
+  ]
+}

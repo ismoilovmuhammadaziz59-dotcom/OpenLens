@@ -1,0 +1,11 @@
+.env
+.env.*
+*.pem
+*.key
+.openai/
+data/
+dist/
+research/
+node_modules/
+__pycache__/
+*.pyc

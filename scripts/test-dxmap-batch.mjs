@@ -1,0 +1,13 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import app from '../dist/server/index.js';
+const d=JSON.parse(fs.readFileSync('data/intelligence.json'));
+const rows=d.records.filter(r=>r.kind==='contract');const batch=rows.filter(r=>r.sourceFile.startsWith('DXMAP_2026_Budget_Page_1'));
+assert.equal(rows.length,2545);assert.equal(batch.length,740);assert.equal(new Set(rows.map(r=>r.id)).size,2545);
+assert.equal(d.metadata.dxmapBatch.rawRows,1000);assert.equal(d.metadata.dxmapBatch.duplicate,260);assert.equal(d.metadata.dxmapBatch.invalid,0);assert.equal(d.metadata.dxmapBatch.conflict,0);
+const sources=d.metadata.sources.filter(r=>r.file.startsWith('DXMAP_2026_Budget_Page_1'));
+assert.equal(sources.length,10);assert.equal(sources.reduce((s,r)=>s+r.accepted,0),740);assert.ok(sources.every(r=>r.rows===100&&/^[a-f0-9]{64}$/.test(r.sha256)));
+assert.ok(batch.every(r=>r.source==='https://xarid.icppa.uz/lot-info/'+r.id&&r.date<='2026-12-15'&&r.amount>=0&&!('taxId' in r)));
+const get=p=>app.fetch(new Request('https://test.invalid'+p),{}).then(r=>r.json());
+assert.equal((await get('/api/intelligence')).records.filter(r=>r.kind==='contract').length,2545);
+const hit=await get('/api/search?kind=contract&q='+batch[0].id);assert.ok(hit.rows.some(r=>r.id===batch[0].id));
+const risk=await get('/api/risk-study');assert.equal(risk.coverage.withheldSupplierRows,488);assert.ok(risk.pairs.every(r=>!r.supplier.includes('(name omitted)')));
+console.log('PASS: imported batch counts, source hashes, deduplication, data minimization, search and anonymous supplier guards.');

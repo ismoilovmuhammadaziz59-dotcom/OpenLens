@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import worker from '../dist/server/index.js';
+const data=JSON.parse(fs.readFileSync('data/navoiyuran.json')),rows=data.records,m=data.metadata;
+assert.equal(rows.length,5052);assert.equal(m.sourceNumberedRows,6061);assert.equal(m.excluded,1009);assert.equal(rows.length+m.excluded,m.sourceNumberedRows);
+assert.equal(Object.values(m.rejections).reduce((a,b)=>a+b,0),m.excluded);
+assert.match(m.sha256,/^[0-9a-f]{64}$/);assert.equal(m.currency,'UZS');assert.equal(new Set(rows.map(x=>x.lot)).size,5052);
+assert.ok(rows.every(x=>/^\d{12,17}$/.test(x.lot)&&x.date.startsWith('2025-')&&x.amount>0&&x.item&&x.sourcePage>=1&&x.sourcePage<=97&&!('taxId' in x)));
+const old=new Set(JSON.parse(fs.readFileSync('data/records.json')).map(x=>x.lot));assert.ok(rows.every(x=>!old.has(x.lot)));
+const get=p=>worker.fetch(new Request('https://test.invalid'+p),{}).then(r=>r.json());
+const a=await get('/api/archive');assert.equal(a.count,5052);assert.equal(a.rows.length,25);assert.equal(a.storage,'snapshot');assert.equal(a.corporateCount,2803);
+const b=await get('/api/archive?page=2');assert.ok(b.rows.every(x=>!a.rows.some(y=>y.lot===x.lot)));
+assert.equal((await get('/api/archive?period=2025+Q1')).count,632);assert.equal((await get('/api/archive?q='+a.rows[0].lot)).count,1);
+assert.equal((await get('/api/archive/export')).records.length,5052);
+assert.equal((await get('/api/model-study')).total,2545);assert.equal((await get('/api/risk-study')).coverage.priceRows,243);
+assert.equal((await worker.fetch(new Request('https://test.invalid/archive.html'),{})).status,200);
+const home=await worker.fetch(new Request('https://test.invalid/'),{}).then(r=>r.text());assert.ok(home.includes('5052')&&home.includes('archive.html')&&!home.includes('__ARCHIVE_COUNT__'));
+console.log('PASS: 5,052 verified unique UZS archive lots, source row/page provenance, pagination, filters, export, model isolation.');

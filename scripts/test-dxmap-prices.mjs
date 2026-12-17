@@ -1,0 +1,56 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import app from '../dist/server/index.js';
+const d=JSON.parse(fs.readFileSync('data/intelligence.json'));
+const rows=d.records.filter(r=>r.kind==='reference');const batch=rows.filter(r=>r.sourceFile.startsWith('DXMAP_Price_Page_1'));
+assert.equal(rows.length,3753);assert.equal(batch.length,990);assert.equal(new Set(rows.map(r=>r.id)).size,3753);assert.equal(new Set(rows.map(r=>r.code)).size,1510);
+assert.deepEqual(d.metadata.dxmapPriceBatch,{rawRows:1000,accepted:990,duplicate:6,conflict:2,invalid:0,withheldNewConflicts:2,captureDate:'2026-12-15'});
+const sources=d.metadata.sources.filter(r=>r.file.startsWith('DXMAP_Price_Page_1'));
+assert.equal(sources.length,10);assert.equal(sources.reduce((s,r)=>s+r.accepted,0),990);assert.ok(sources.every(r=>r.rows===100&&/^[a-f0-9]{64}$/.test(r.sha256)));
+assert.ok(batch.every(r=>r.source==='https://xarid.icppa.uz/average-price?tab=references'&&r.date===null&&r.unit===null&&r.quantity>0&&r.price>=0&&!('taxId' in r)));
+assert.ok(batch.some(r=>!Number.isInteger(r.quantity)));
+const get=p=>app.fetch(new Request('https://test.invalid'+p),{}).then(r=>r.json());
+assert.equal((await get('/api/intelligence')).records.filter(r=>r.kind==='reference').length,3753);
+const hit=await get('/api/search?kind=reference&q='+batch[0].id);assert.ok(hit.rows.some(r=>r.id===batch[0].id));
+console.log('PASS: price counts, source hashes, conflict withholding, decimal quantities, missing fields, and search.');
+
+const batch2=rows.filter(r=>/^DXMAPE?_ma’lumotnomalar_(?:1[1-9]|20)(?:\(1\))?\.html$/.test(r.sourceFile));
+assert.equal(batch2.length,966);assert.equal(new Set(batch2.map(r=>r.code)).size,604);
+assert.deepEqual(d.metadata.dxmapPriceBatch2,{rawRows:1100,accepted:966,duplicate:134,conflict:0,invalid:0,withheldNewConflicts:0,captureDate:'2026-12-16'});
+const sources2=d.metadata.sources.filter(r=>/^DXMAPE?_ma’lumotnomalar_(?:1[1-9]|20)(?:\(1\))?\.html$/.test(r.file));
+assert.equal(sources2.length,11);assert.equal(sources2.reduce((s,r)=>s+r.accepted,0),966);
+assert(sources2.every(r=>r.rows===100&&/^[a-f0-9]{64}$/.test(r.sha256)));
+assert(batch2.every(r=>r.source==='https://xarid.icppa.uz/average-price?tab=references'&&r.date===null&&r.unit===null&&r.quantity>0&&r.price>=0&&!('taxId' in r)));
+assert((await get('/api/search?kind=reference&q='+batch2[0].id)).rows.some(r=>r.id===batch2[0].id));
+console.log('PASS second price batch: 966 unique references, 134 duplicates, full-source provenance, search and no inferred units or dates.');
+
+const third=/^DXMAP_ma’lumotnomalar_(?:2[1-9]|3[0-2])\.html$/;
+const batch3=rows.filter(r=>third.test(r.sourceFile));
+assert.equal(batch3.length,957);assert.equal(new Set(batch3.map(r=>r.code)).size,549);
+assert.deepEqual(d.metadata.dxmapPriceBatch3,{rawRows:1200,accepted:957,duplicate:243,conflict:0,invalid:0,withheldNewConflicts:0,captureDate:'2026-12-16'});
+const sources3=d.metadata.sources.filter(r=>third.test(r.file));
+assert.equal(sources3.length,12);assert.equal(sources3.reduce((s,r)=>s+r.accepted,0),957);
+assert(sources3.every(r=>r.rows===100&&/^[a-f0-9]{64}$/.test(r.sha256)));
+assert(batch3.every(r=>r.source==='https://xarid.icppa.uz/average-price?tab=references'&&r.date===null&&r.unit===null&&r.quantity>0&&r.price>=0&&!('taxId' in r)));
+assert((await get('/api/search?kind=reference&q='+batch3[0].id)).rows.some(r=>r.id===batch3[0].id));
+console.log('PASS third price batch: 957 unique references, 243 duplicates, provenance, search and no inferred units or dates.');
+
+const fourth=/^DXMAP_ma’lumotnomalar_3[3-5]\.html$/;
+const batch4=rows.filter(r=>fourth.test(r.sourceFile));
+assert.equal(batch4.length,142);assert.equal(new Set(batch4.map(r=>r.code)).size,107);
+assert.deepEqual(d.metadata.dxmapPriceBatch4,{rawRows:300,accepted:142,duplicate:158,conflict:0,invalid:0,withheldNewConflicts:0,captureDate:'2026-12-16'});
+const sources4=d.metadata.sources.filter(r=>fourth.test(r.file));
+assert.equal(sources4.length,3);assert.equal(sources4.reduce((s,r)=>s+r.accepted,0),142);
+assert(sources4.every(r=>r.rows===100&&/^[a-f0-9]{64}$/.test(r.sha256)));
+assert(batch4.every(r=>r.source==='https://xarid.icppa.uz/average-price?tab=references'&&r.date===null&&r.unit===null&&r.quantity>0&&r.price>=0&&!('taxId' in r)));
+assert((await get('/api/search?kind=reference&q='+batch4[0].id)).rows.some(r=>r.id===batch4[0].id));
+console.log('PASS fourth price batch: 142 unique references, 158 duplicates, provenance, search and no inferred units or dates.');
+
+const sixth=/^DXMAP_ma’lumotnomalar_(?:4[1-3]|4[5-9]|50)\.html$/;
+const batch6=rows.filter(r=>sixth.test(r.sourceFile));
+assert.equal(batch6.length,457);assert.equal(new Set(batch6.map(r=>r.code)).size,310);
+assert.deepEqual(d.metadata.dxmapPriceBatch6,{rawRows:900,accepted:457,duplicate:441,conflict:1,invalid:0,withheldNewConflicts:1,captureDate:'2026-12-16'});
+const sources6=d.metadata.sources.filter(r=>sixth.test(r.file));
+assert.equal(sources6.length,9);assert.equal(sources6.reduce((s,r)=>s+r.accepted,0),457);
+assert(sources6.every(r=>r.rows===100&&/^[a-f0-9]{64}$/.test(r.sha256)));
+assert(batch6.every(r=>r.source==='https://xarid.icppa.uz/average-price?tab=references'&&r.date===null&&r.unit===null&&r.quantity>0&&r.price>=0&&!('taxId' in r)));
+assert((await get('/api/search?kind=reference&q='+batch6[0].id)).rows.some(r=>r.id===batch6[0].id));
+console.log('PASS: 457 unique references, 441 duplicates, conflicting certificate withheld, provenance and search.');

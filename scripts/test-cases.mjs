@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import worker from '../dist/server/index.js';
+const db=new Map();
+const env={DB:{prepare(){return{first:async()=>({n:db.size}),all:async()=>({results:[...db.values()].map(payload=>({payload}))}),bind:(key,payload)=>({key,payload})}},batch:async list=>{for(const r of list)if(!db.has(r.key))db.set(r.key,r.payload)}}};
+const req=p=>new Request('https://example.test'+p);
+const c=await worker.fetch(req('/api/cases'),env).then(r=>r.json());
+assert.equal(c.storage,'database');assert.equal(c.records.length,11);assert.equal(c.metadata.protocols.length,6);assert.equal(new Set(c.metadata.protocols.map(x=>x.decisionHash)).size,4);
+assert.equal(new Set(c.records.filter(r=>r.outcome==='breach').flatMap(r=>r.lots)).size,5);
+assert.deepEqual(Object.fromEntries(['breach','deposit','pending','guidance'].map(k=>[k,c.records.filter(r=>r.outcome===k).length])),{breach:4,deposit:4,pending:2,guidance:1});
+assert.equal(Object.values(c.metadata.complaints.statuses).reduce((a,b)=>a+b),100);
+assert.equal((await worker.fetch(req('/api/cases'),env).then(r=>r.json())).records.length,11);
+assert.equal((await worker.fetch(req('/api/cases'),{}).then(r=>r.json())).storage,'snapshot');
+for(const p of ['/','/cases.html','/cases.js','/cases.css','/procurement.html','/intelligence.html'])assert.equal((await worker.fetch(req(p),env)).status,200);
+console.log('PASS: official decisions API, database seed, deduplication, 5 lot findings, complaint count, fallback and pages.');

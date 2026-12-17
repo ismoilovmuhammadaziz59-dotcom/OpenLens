@@ -1,0 +1,21 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const read=p=>fs.readFileSync(p,'utf8');
+const data=JSON.parse(read('data/records.json')).concat(JSON.parse(read('data/expansion.json')).reports);
+const nodes=new Map();
+function node(id){if(!nodes.has(id)) nodes.set(id,{textContent:'',innerHTML:'',value:'',options:id==='coverageScale'?[{value:'log'},{value:'linear'}]:[],classList:{toggle(){}},setAttribute(){}});return nodes.get(id)}
+const runtime=vm.createContext({document:{getElementById:node,querySelectorAll:()=>[],documentElement:{}},localStorage:{getItem:()=>null,setItem(){}},fetch:()=>new Promise(()=>{}),Intl,console,data});
+vm.runInContext(read('web/ru.js')+'\n'+read('web/command.js')+'\nrows=data;chart()',runtime);
+assert.equal(node('chartTotal').textContent,'1,097');
+assert.match(node('coveragePeak').innerHTML,/593 \(54\.1%/);
+assert.match(node('coveragePeak').innerHTML,/Turonbank · 593/);
+assert.equal((node('quarterChart').innerHTML.match(/class="coverage-row"/g)||[]).length,13);
+assert.match(node('quarterChart').innerHTML,/2025 Q1[\s\S]*?No observations/);
+const getWidth=(quarter)=>Number(node('quarterChart').innerHTML.split(quarter+'</span>')[1].match(/width:([0-9.]+)%/)[1]);
+const log=getWidth('2023 Q3');assert.ok(log>50&&log<60);
+vm.runInContext('coverageScale="linear";chart()',runtime);assert.ok(getWidth('2023 Q3')<6);
+vm.runInContext('coverageAgency="Turonbank";chart()',runtime);assert.equal(node('chartTotal').textContent,'596');
+vm.runInContext('lang="ru";chart()',runtime); assert.match(node('coveragePeak').innerHTML,/Квартал/);
+vm.runInContext('lang="uz";chart()',runtime); assert.match(node('coveragePeak').innerHTML,/Eng ko‘p/);
+console.log('PASS: exact source counts, missing periods, log and linear scales, agency filter, Russian and Uzbek.');

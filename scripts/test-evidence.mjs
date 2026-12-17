@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import worker from '../dist/server/index.js';
+const data=JSON.parse(fs.readFileSync('data/evidence.json'));
+assert.equal(data.registry.length,171);assert.equal(data.lots.length,19);
+assert.equal(new Set(data.registry.map(r=>r.id)).size,171);assert.equal(new Set(data.lots.map(r=>r.lot)).size,19);
+assert.ok(data.registry.every(r=>r.sourceSha256===data.metadata.sha256&&r.source.startsWith('https://raqobat.gov.uz/')&&r.sourceRow>0&&r.decision.includes(String(r.year))));
+assert.ok(data.lots.every(r=>r.namespace==='legacy_short'&&r.modelLabel===false&&/^\d{5,6}$/.test(r.lot)));
+const get=p=>worker.fetch(new Request('https://test.invalid'+p),{}).then(r=>r.json());
+const a=await get('/api/evidence');assert.equal(a.count,171);assert.equal(a.rows.length,25);assert.equal(a.matchedModelLabels,0);
+const b=await get('/api/evidence?page=2');assert.ok(b.rows.every(x=>!a.rows.some(y=>y.id===x.id)));
+const c=await get('/api/evidence?year=2025');assert.ok(c.rows.every(x=>x.year===2025));assert.equal(c.count,a.yearCounts[2025]);
+const d=await get('/api/evidence?q='+encodeURIComponent(a.rows[0].decision));assert.ok(d.count>=1);
+assert.equal((await get('/api/model-study')).evidence.contractMatches,0);assert.equal((await get('/api/model-study')).total,2545);
+assert.equal((await worker.fetch(new Request('https://test.invalid/evidence.html'),{})).status,200);
+console.log('PASS: source-provenanced registry, 19 historical lot references, pagination, filters, separate model labels.');

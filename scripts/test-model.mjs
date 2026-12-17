@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import worker from '../dist/server/index.js';
+const seed=JSON.parse(fs.readFileSync('data/records.json')),intel=JSON.parse(fs.readFileSync('data/intelligence.json')).records,cases=JSON.parse(fs.readFileSync('data/cases.json')).records;
+const expansion=JSON.parse(fs.readFileSync('data/expansion.json'));
+const db={procurement:seed.concat(expansion.reports),intelligence:intel.concat(expansion.budget),official_cases:cases};
+const env={DB:{prepare(q){const a=db[q.match(/FROM (\w+)/)?.[1]];return {first:async()=>({n:a.length}),all:async()=>({results:a.map(r=>({payload:JSON.stringify(r)}))})}}}};
+const req=new Request('https://test.invalid/api/model-study');
+const m=await worker.fetch(req,env).then(r=>r.json());
+assert.equal(m.storage,'database');assert.equal(m.total,2545);assert.equal(m.rows.length,782);assert.equal(m.synthetic.length,2346);
+assert.equal(m.cohorts.filter(c=>c.eligible).length,4);const c=m.cohorts.find(c=>c.eligible);
+assert.equal(c.train,504);assert.ok(c.trainEnd<c.testStart);assert.ok(m.rows.every(r=>r.date>=m.cohorts.find(c=>c.method===r.method).testStart&&r.forest>0&&r.forest<1&&r.robust>=0));
+assert.equal(m.evidence.heldoutMatches,0);assert.equal(m.evidence.proceduralLots,5);
+assert.equal(m.synthetic.filter(x=>x.factor===10&&x.forestAfterFlag).length,88);
+assert.equal(m.synthetic.filter(x=>x.factor===10&&x.robustAfterFlag).length,244);
+assert.deepEqual(await worker.fetch(req,env).then(r=>r.json()),m);
+for(const p of ['/model.html','/model-ui.js','/model.css'])assert.equal((await worker.fetch(new Request('https://test.invalid'+p),env)).status,200);
+console.log('PASS: deterministic database-backed evaluation, chronological separation, insufficient cohorts, synthetic sensitivity, evidence joins and assets.');

@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import worker from '../dist/server/index.js';
+const d=JSON.parse(fs.readFileSync('data/intelligence.json','utf8'));
+const expansion=JSON.parse(fs.readFileSync('data/expansion.json','utf8'));
+d.records.push(...expansion.budget);
+const db=new Map();
+const env={DB:{prepare(sql){return{first:async()=>({n:db.size}),all:async()=>({results:[...db.values()].map(payload=>({payload}))}),bind:(key,kind,payload)=>({key,payload})}},batch:async(list)=>{for(const r of list)if(!db.has(r.key))db.set(r.key,r.payload)}}};
+const req=p=>new Request('https://example.test'+p);
+const j=await worker.fetch(req('/api/intelligence'),env).then(r=>r.json());
+assert.equal(j.storage,'database');assert.equal(j.records.length,d.records.length);assert.equal(new Set(j.records.map(r=>r.kind+':'+r.id)).size,j.records.length);
+const line=j.records.find(r=>r.kind==='line');assert.equal(line.quantity*line.price,line.amount);
+const refs=j.records.filter(r=>r.kind==='reference'&&r.code===line.code).map(r=>r.price).sort((a,b)=>a-b);assert.equal(refs.length,21);assert.equal(refs[10],183000);
+assert.equal(j.records.filter(r=>r.kind==='contract').length,2545);assert.equal(j.records.filter(r=>r.kind==='budget').length,415);
+assert.equal(j.records.filter(r=>r.kind==='reference').length,3753);
+assert.equal(j.records.filter(r=>r.kind==='budget'&&r.year===2023&&r.unit.includes('scale not stated')).length,50);
+assert.equal(j.records.filter(r=>r.kind==='budget'&&r.year===2024&&r.period.includes('cumulative')).length,162);
+assert.equal((await worker.fetch(req('/intelligence.html'),env)).status,200);
+const j2=await worker.fetch(req('/api/intelligence'),env).then(r=>r.json());assert.equal(j2.records.length,j.records.length);
+console.log('PASS: intelligence D1 seed, idempotence, exact-code cohort, arithmetic, import counts, HTML.');
+
+assert(!fs.readFileSync("web/intelligence.html","utf8").includes('id="status"'));assert(!fs.readFileSync("web/intelligence.js","utf8").includes("Stored database · Dec 14, 2026"));assert(!fs.readFileSync("web/intelligence.js","utf8").includes('$("status")'));

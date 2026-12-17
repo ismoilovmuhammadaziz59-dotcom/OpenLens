@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';import app from '../dist/server/index.js';import {performance} from 'node:perf_hooks';
+const request=(p,o)=>app.fetch(new Request('https://test.invalid'+p,o),{});
+const get=async p=>{let r=await request(p);assert.equal(r.status,200);assert.equal(r.headers.get('X-Content-Type-Options'),'nosniff');return r.json()};
+const start=performance.now();
+let a=await get('/api/relationships');
+assert.equal(a.coverage.rows,5052);assert.equal(a.coverage.namedRows,2803);assert.equal(a.coverage.suppliers,435);assert.equal(a.coverage.repeatPairs,213);assert.equal(a.profile.name,'Navoiyuran');assert.equal(a.profile.linkedCount,2803);assert.equal(a.profile.counterpartyCount,435);assert.ok(a.profile.knownHHI>=0&&a.profile.knownHHI<=1);assert.ok(a.profile.counterparties.every(x=>x.share>=0&&x.share<=1));assert.ok(a.profile.recent.length<=25&&a.screening.rows.length<=25);assert.ok(a.screening.rows.every(x=>x.score>3.5&&x.peerCount>=20&&x.source.startsWith('https://')));
+const b=await get('/api/relationships?role=supplier&page=2');assert.equal(b.page,2);assert.equal(b.profile.name,b.organizations[0].name);assert.equal(b.profile.counterparties[0].name,'Navoiyuran');
+const c=await get('/api/relationships?role=supplier&name='+encodeURIComponent(a.profile.counterparties[0].name));assert.equal(c.profile.name,a.profile.counterparties[0].name);assert.equal(c.profile.count,a.profile.counterparties[0].count);
+const d=await get('/api/relationships?dataset=sqb');assert.equal(d.coverage.rows,398);assert.equal(d.coverage.namedRows,133);
+const e=await get('/api/relationships?dataset=turon');assert.equal(e.coverage.rows,596);assert.equal(e.coverage.namedRows,335);
+const f=await get('/api/relationships?dataset=dxmap');assert.equal(f.coverage.rows,2545);assert.equal(f.coverage.namedRows,1975);
+const g=await get('/api/relationships?period=2025+Q1');assert.ok(g.coverage.rows<5052&&g.coverage.rows>0);assert.ok(g.profile.recent.every(r=>r.period==='2025 Q1'));
+const h=await get('/api/relationships?q=%3Cscript%3E');assert.equal(h.orgCount,0);assert.equal(h.profile,null);
+assert.equal((await request('/api/relationships?dataset=unknown')).status,400);assert.equal((await request('/api/relationships?period=bad')).status,400);assert.equal((await request('/api/relationships',{method:'POST'})).status,405);
+for(let i=0;i<10;i++) await get('/api/relationships');
+console.log('PASS source isolation, profile counts, graph edges, filter/pagination, score guards, invalid inputs, method restriction; local query suite ms:',Math.round(performance.now()-start));
