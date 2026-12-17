@@ -7,87 +7,87 @@
   "rewrites": [
     {
       "source": "/api/diversity",
-      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/diversity"
+      "destination": "/api/openlens?route=diversity"
     },
     {
       "source": "/api/sqb",
-      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/sqb"
+      "destination": "/api/openlens?route=sqb"
     },
     {
       "source": "/api/validation",
-      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/validation"
+      "destination": "/api/openlens?route=validation"
     },
     {
       "source": "/api/trends",
-      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/trends"
+      "destination": "/api/openlens?route=trends"
     },
     {
       "source": "/api/relationships",
-      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/relationships"
+      "destination": "/api/openlens?route=relationships"
     },
     {
       "source": "/api/search",
-      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/search"
+      "destination": "/api/openlens?route=search"
     },
     {
       "source": "/api/archive/status",
-      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/archive/status"
+      "destination": "/api/openlens?route=archive%2Fstatus"
     },
     {
       "source": "/api/archive/export",
-      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/archive/export"
+      "destination": "/api/openlens?route=archive%2Fexport"
     },
     {
       "source": "/api/archive",
-      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/archive"
+      "destination": "/api/openlens?route=archive"
     },
     {
       "source": "/api/evidence",
-      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/evidence"
+      "destination": "/api/openlens?route=evidence"
     },
     {
       "source": "/api/bank-disclosures",
-      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/bank-disclosures"
+      "destination": "/api/openlens?route=bank-disclosures"
     },
     {
       "source": "/api/risk-study",
-      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/risk-study"
+      "destination": "/api/openlens?route=risk-study"
     },
     {
       "source": "/api/external-context",
-      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/external-context"
+      "destination": "/api/openlens?route=external-context"
     },
     {
       "source": "/api/cbu-feed",
-      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/cbu-feed"
+      "destination": "/api/openlens?route=cbu-feed"
     },
     {
       "source": "/api/quality",
-      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/quality"
+      "destination": "/api/openlens?route=quality"
     },
     {
       "source": "/api/model-study",
-      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/model-study"
+      "destination": "/api/openlens?route=model-study"
     },
     {
       "source": "/api/cases",
-      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/cases"
+      "destination": "/api/openlens?route=cases"
     },
     {
       "source": "/api/intelligence",
-      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/intelligence"
+      "destination": "/api/openlens?route=intelligence"
     },
     {
       "source": "/api/reports",
-      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/reports"
+      "destination": "/api/openlens?route=reports"
     },
     {
       "source": "/api/records",
-      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/records"
+      "destination": "/api/openlens?route=records"
     },
     {
       "source": "/api/pilot/status",
-      "destination": "https://openlens-civic-data.devotedimpala64.chatgpt.site/api/pilot/status"
+      "destination": "/api/openlens?route=pilot%2Fstatus"
     },
     {
       "source": "/downloads/study-results.json",
