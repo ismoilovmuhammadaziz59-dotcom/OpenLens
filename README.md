@@ -1,0 +1,42 @@
+# OpenLens
+
+Public procurement research and transparency platform for Uzbekistan.
+
+**[Explore the live platform](https://openlens-civic-data.devotedimpala64.chatgpt.site)** · English / Uzbek / Russian
+
+## Purpose
+
+OpenLens brings selected official procurement disclosures, contract records, price certificates and institutional reports into a searchable research interface. It helps people examine spending patterns, compare comparable prices, and identify observations that may warrant human review. Statistical flags are not findings of corruption or wrongdoing.
+
+## Snapshot (16 December 2026)
+
+| Dataset | Observations |
+| --- | ---: |
+| Searchable observations | 21,340 |
+| DXMAP contracts | 2,545 |
+| Price certificates | 3,753 |
+| Institutional disclosures | 1,837 |
+
+These are distinct collections, not a count of unique national contracts or payments. Published counts may change as the live site is updated.
+
+## Technical architecture
+
+- Browser frontend: HTML, CSS and JavaScript, with a responsive dashboard and three interface languages.
+- Server: JavaScript Worker, with SQLite-compatible Cloudflare D1 database bindings and labeled snapshot fallbacks.
+- Data ingestion: Python import scripts with source provenance, identifier deduplication and conservative rejection rules.
+- Analytics: descriptive supplier concentration, relationship and price comparisons, robust statistical screening and retrospective model validation.
+- Quality: automated regression tests and source-linked research methodology.
+
+## Repository scope
+
+This repository contains application source, database schema, import scripts and tests for review. It is not a standalone deployment of the live website. Production datasets, original authenticated portal exports, generated deployment bundles, personal account details, hosting configuration, credentials and research archives are intentionally excluded. The existing hosted platform remains the working public demonstration. Some scripts/tests require the separately maintained datasets or report artifacts to reproduce the production build.
+
+See [technical history and methodology](docs/methodology.md) for limitations and implementation notes. The live platform includes direct source references and available research downloads.
+
+## Research limitations
+
+OpenLens does not cover every procurement in Uzbekistan. Exact product codes do not necessarily establish equivalent specifications. Report dates, contract dates and actual payments are different concepts. Unverified amounts and identities are not inferred. Independent research validation and a comprehensive independent security audit remain pending.
+
+## Use
+
+For reviewers and university admissions officers: start with the live platform linked above, then examine the source in `web/`, `worker/`, `scripts/` and `drizzle/`. No license for redistribution of underlying third-party records is granted by this repository.
