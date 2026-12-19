@@ -1,1 +1,11 @@
 .coverage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:20px 0}.coverage-card{padding:20px;border:1px solid #dce6e8;border-radius:12px;background:#fff}.coverage-card h2{font-size:18px;margin:0 0 8px}.coverage-count{font-size:32px;font-weight:700;color:#106b71}.coverage-report{border-top:1px solid #dce6e8;padding:14px 0;overflow-wrap:anywhere}.coverage-report a{color:#106b71;font-weight:600}.coverage-report small{display:block;color:#526574}.coverage-actions{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+.coverage-yearly .table-scroll{max-width:100%;border:1px solid var(--line);border-radius:8px}
+.coverage-yearly .table-scroll:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.coverage-yearly table{font-variant-numeric:tabular-nums}
+.coverage-yearly td,.coverage-yearly thead th:not(:first-child){text-align:right}
+.coverage-yearly tbody th{background:transparent;color:var(--ink)}
+.coverage-yearly th:first-child{white-space:normal;min-width:180px}
+.coverage-yearly .coverage-empty{color:var(--muted)}
+.coverage-yearly tfoot td,.coverage-yearly tfoot th,.coverage-row-total{font-weight:700}
+.coverage-card p{margin-bottom:.55rem}
+#status:not(:empty){margin:0 0 1rem;color:var(--muted)}
