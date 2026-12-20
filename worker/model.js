@@ -1,8 +1,9 @@
 // Deterministic, date-held-out contract-value screening. No outcome labels are used.
-function modelStudy(records,cases,reportRows){
+function modelStudy(records,cases,reportRows,options={}){
+ const trainFraction=options.trainFraction??.65,seedValue=options.seed??47,featureCount=options.amountOnly?1:4;
  const valid=records.filter(r=>r.kind==="contract"&&Number.isFinite(r.amount)&&r.amount>0&&r.date&&r.buyer&&r.supplier&&r.method);
  const groups=new Map();for(const r of valid){if(!groups.has(r.method))groups.set(r.method,[]);groups.get(r.method).push(r)}
- const result={total:valid.length,cohorts:[],rows:[],synthetic:[],splitMethod:"Chronological, disjoint dates within each procurement method",seed:47};
+ const result={total:valid.length,cohorts:[],rows:[],synthetic:[],splitMethod:"Chronological, disjoint dates within each procurement method",seed:seedValue};
  const positiveLots=new Set(cases.filter(r=>r.outcome==="breach").flatMap(r=>r.lots));
  const contractLots=new Set(valid.map(r=>String(r.id)));const reportLots=new Set(reportRows.filter(r=>r.lot).map(r=>String(r.lot)));
  result.evidence={proceduralLots:positiveLots.size,contractMatches:[...positiveLots].filter(l=>contractLots.has(l)).length,reportMatches:[...positiveLots].filter(l=>reportLots.has(l)).length,heldoutMatches:0};
@@ -14,7 +15,7 @@ function modelStudy(records,cases,reportRows){
  const c=n=>n<=1?0:2*Array.from({length:n-1},(_,i)=>1/(i+1)).reduce((a,b)=>a+b,0)-2*(n-1)/n;
  for(const [method,unsorted] of groups){
   let rows=[...unsorted].sort((a,b)=>a.date.localeCompare(b.date)||String(a.id).localeCompare(String(b.id))), dates=[...new Set(rows.map(r=>r.date))];
-  let split=dates.findIndex(d=>rows.filter(r=>r.date<d).length>=rows.length*.65);
+  let split=dates.findIndex(d=>rows.filter(r=>r.date<d).length>=rows.length*trainFraction);
   let cut=split>=0?dates[split]:null,train=cut?rows.filter(r=>r.date<cut):[],test=cut?rows.filter(r=>r.date>=cut):[];
   let cohort={method,total:rows.length,train:train.length,test:test.length,cut,eligible:false};result.cohorts.push(cohort);
   if(train.length<25||test.length<8)continue;
@@ -23,10 +24,10 @@ function modelStudy(records,cases,reportRows){
   const vector=(r,training=false)=>[Math.log10(r.amount),...keys.map((key,j)=>Math.log1p(Math.max(0,(countsBy[j].get(key(r))||0)-(training?1:0))))];
   const X=train.map(r=>vector(r,true)), logs=X.map(v=>v[0]), med=median(logs), mad=median(logs.map(v=>Math.abs(v-med)));
   if(mad<=0)continue;
-  let seed=47;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+  let seed=seedValue;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
   const sampleSize=Math.min(64,X.length), maxDepth=Math.ceil(Math.log2(sampleSize));
   function build(v,d){if(v.length<=1||d>=maxDepth)return {n:v.length};let choices=[];
-    for(let k=0;k<4;k++){let min=Math.min(...v.map(x=>x[k])),max=Math.max(...v.map(x=>x[k]));if(max>min)choices.push({k,min,max})}
+    for(let k=0;k<featureCount;k++){let min=Math.min(...v.map(x=>x[k])),max=Math.max(...v.map(x=>x[k]));if(max>min)choices.push({k,min,max})}
     if(!choices.length)return {n:v.length};let {k,min,max}=choices[Math.floor(rand()*choices.length)],p=min+(max-min)*(.000001+.999998*rand());
     return {k,p,l:build(v.filter(x=>x[k]<p),d+1),r:build(v.filter(x=>x[k]>=p),d+1)}}
   let trees=[];for(let i=0;i<100;i++){let copy=[...X];for(let j=copy.length-1;j>0;j--){let k=Math.floor(rand()*(j+1));[copy[j],copy[k]]=[copy[k],copy[j]]}trees.push(build(copy.slice(0,sampleSize),0))}
