@@ -10,7 +10,9 @@ const link=(url,label)=>{let a=el("a",label);a.href=url;a.rel="noopener noreferr
 function render(){const w=words[lang];document.documentElement.lang=lang;document.querySelectorAll("[data-v]").forEach(e=>e.textContent=w[e.dataset.v]);if(!data)return;$("status").textContent=w.review;
  $("kpis").replaceChildren(...[[w.lots,data.proceduralLots],[w.linked,data.anyMatched],[w.held,data.heldoutMatches],[w.labels,data.confirmedFraudLabels]].map(([label,num])=>{const e=el("section",null,"quality-panel");e.append(el("h2",label),el("div",num,"quality-value"));return e}));
  $("sources").replaceChildren(...data.sources.map(s=>{let e=el("div",null,"bank-file");e.append(el("strong",s.name),el("span",s.fullLots.toLocaleString(lang)+" · "+w.full),el("span",s.linked+" · "+w.linked));return e}));
- $("rows").replaceChildren(...data.rows.map(r=>{let e=el("article",null,"search-result"),d=el("div");d.append(el("h3",r.lot),el("p",r.matches.join(" · ")||w.no));for(const c of r.decisions){let p=el("p");p.append(link(c.source,w.official+" · "+c.id));d.append(p)}e.append(d,el("small",r.heldout?w.heldout:""));return e}));
+ $("rows").replaceChildren(...data.rows.map(r=>{let e=el("article",null,"search-result"),d=el("div");d.append(el("h3",r.lot),el("p",r.matches.join(" · ")||w.no));for(const c of r.decisions){let p=el("p");p.append(link(c.source,w.official+" · "+c.id));d.append(p)}const p=el("p"),label={en:"Check original lot",uz:"Asl lotni tekshirish",ru:"Проверить исходный лот"}[lang],search={en:"Search collected records",uz:"Yig‘ilgan yozuvlarni qidirish",ru:"Поиск в собранных данных"}[lang];
+ if(/^\d{12,17}$/.test(r.lot)){p.append(link("https://xarid.icppa.uz/lot-info/"+r.lot,label),document.createTextNode(" · "),link("search.html?q="+encodeURIComponent(r.lot),search));d.append(p)}
+ e.append(d,el("small",r.heldout?w.heldout:""));return e}));
  $("sqb").replaceChildren(el("h3",data.sqb.accepted+" · "+w.accepted+" / "+data.sqb.excluded+" · "+w.excluded),el("p",data.sqb.period+" · "+data.sqb.sourceSheet),link(data.sqb.source,w.source),el("p","SHA-256: "+data.sqb.sha256));
  $("sqb").style.overflowWrap="anywhere";
 }
