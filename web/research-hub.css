@@ -31,3 +31,5 @@
 .findings-note{border-left:3px solid #08777b;padding:12px 16px;background:#f0f8f7;border-radius:4px}
 @media(max-width:850px){.quality-main .quality-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pilot-form{grid-template-columns:repeat(2,minmax(0,1fr))}.research-links,.pilot-tasks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.research-links,.pilot-tasks,.quality-main>.research-links,.pilot-form{grid-template-columns:minmax(0,1fr)}.pilot-form{padding:15px;gap:16px}.pilot-form button{width:100%;min-width:0}.quality-grid .research-kpi{padding:12px;min-height:112px;gap:12px}.research-kpi h2{font-size:14px}.research-bar{gap:8px;grid-template-columns: minmax(94px,1fr) minmax(32px,2fr) 2.5rem}.research-bar span{font-size:14px}}
+
+.audit-hash{overflow-wrap:anywhere;word-break:break-word}

@@ -1,0 +1,211 @@
+{
+  "snapshot": "2026-12-20",
+  "datasetSHA256": "dd6db4101bbef3d5e153c8b7ff485ddb79fc461c516168ce999691afee127ad6",
+  "method": "Frozen source snapshot. Date-disjoint split within procurement methods, minimum 25 training rows and 8 test rows. 100 isolation trees, max 64 training examples per tree, training 90th percentile cutoff. Robust baseline uses absolute median deviation of log contract value. No outcome labels. Same held-out contracts when varying seed or features; different test sets when varying split.",
+  "experiments": [
+    {
+      "trainFraction": 0.5,
+      "seed": 47,
+      "features": "Amount + historical frequencies",
+      "cohorts": 4,
+      "scored": 818,
+      "forest": 51,
+      "robust": 86,
+      "both": 14,
+      "jaccard": 0.11382113821138211,
+      "commonWithBaseline": 782,
+      "forestAgreementWithBaseline": 1,
+      "stress10": 57,
+      "stressDenominator": 767
+    },
+    {
+      "trainFraction": 0.65,
+      "seed": 47,
+      "features": "Amount + historical frequencies",
+      "cohorts": 4,
+      "scored": 782,
+      "forest": 46,
+      "robust": 80,
+      "both": 13,
+      "jaccard": 0.11504424778761062,
+      "commonWithBaseline": 782,
+      "forestAgreementWithBaseline": 1,
+      "stress10": 55,
+      "stressDenominator": 736
+    },
+    {
+      "trainFraction": 0.8,
+      "seed": 47,
+      "features": "Amount + historical frequencies",
+      "cohorts": 4,
+      "scored": 345,
+      "forest": 31,
+      "robust": 31,
+      "both": 5,
+      "jaccard": 0.08771929824561403,
+      "commonWithBaseline": 345,
+      "forestAgreementWithBaseline": 0.6756756756756757,
+      "stress10": 23,
+      "stressDenominator": 314
+    },
+    {
+      "trainFraction": 0.65,
+      "seed": 17,
+      "features": "Amount + historical frequencies",
+      "cohorts": 4,
+      "scored": 782,
+      "forest": 40,
+      "robust": 80,
+      "both": 11,
+      "jaccard": 0.10091743119266056,
+      "commonWithBaseline": 782,
+      "forestAgreementWithBaseline": 0.8297872340425532,
+      "stress10": 76,
+      "stressDenominator": 742
+    },
+    {
+      "trainFraction": 0.65,
+      "seed": 91,
+      "features": "Amount + historical frequencies",
+      "cohorts": 4,
+      "scored": 782,
+      "forest": 37,
+      "robust": 80,
+      "both": 11,
+      "jaccard": 0.10377358490566038,
+      "commonWithBaseline": 782,
+      "forestAgreementWithBaseline": 0.7291666666666666,
+      "stress10": 34,
+      "stressDenominator": 745
+    },
+    {
+      "trainFraction": 0.65,
+      "seed": 47,
+      "features": "Amount only",
+      "cohorts": 4,
+      "scored": 782,
+      "forest": 82,
+      "robust": 80,
+      "both": 79,
+      "jaccard": 0.9518072289156626,
+      "commonWithBaseline": 782,
+      "forestAgreementWithBaseline": 0.11304347826086956,
+      "stress10": 195,
+      "stressDenominator": 700
+    }
+  ],
+  "grouped": [
+    {
+      "method": "Toʻgʻridan-toʻgʻri",
+      "total": 705,
+      "training": 504,
+      "heldOut": 201,
+      "scored": 201,
+      "forest": 6,
+      "robust": 20,
+      "trainEnd": "2026-12-12",
+      "testStart": "2026-12-13"
+    },
+    {
+      "method": "Tender savdolari",
+      "total": 13,
+      "training": 9,
+      "heldOut": 4,
+      "scored": 0,
+      "forest": 0,
+      "robust": 0,
+      "trainEnd": null,
+      "testStart": null
+    },
+    {
+      "method": "Boshqa raqobatli usullar",
+      "total": 97,
+      "training": 0,
+      "heldOut": 0,
+      "scored": 0,
+      "forest": 0,
+      "robust": 0,
+      "trainEnd": null,
+      "testStart": null
+    },
+    {
+      "method": "Eng yaxshi takliflarni tanlash",
+      "total": 88,
+      "training": 65,
+      "heldOut": 23,
+      "scored": 23,
+      "forest": 0,
+      "robust": 8,
+      "trainEnd": "2026-05-01",
+      "testStart": "2026-05-02"
+    },
+    {
+      "method": "Birja savdolari (spot)",
+      "total": 1,
+      "training": 0,
+      "heldOut": 0,
+      "scored": 0,
+      "forest": 0,
+      "robust": 0,
+      "trainEnd": null,
+      "testStart": null
+    },
+    {
+      "method": "Kichik qiymatli xaridning soddalashtirilgan tartib-taomili",
+      "total": 18,
+      "training": 14,
+      "heldOut": 4,
+      "scored": 0,
+      "forest": 0,
+      "robust": 0,
+      "trainEnd": null,
+      "testStart": null
+    },
+    {
+      "method": "Auksion",
+      "total": 169,
+      "training": 111,
+      "heldOut": 58,
+      "scored": 58,
+      "forest": 2,
+      "robust": 4,
+      "trainEnd": "2026-04-30",
+      "testStart": "2026-05-01"
+    },
+    {
+      "method": "Elektron doʻkon",
+      "total": 1454,
+      "training": 954,
+      "heldOut": 500,
+      "scored": 500,
+      "forest": 38,
+      "robust": 48,
+      "trainEnd": "2026-04-30",
+      "testStart": "2026-05-01"
+    }
+  ],
+  "quality": [
+    {
+      "dataset": "DXMAP contracts",
+      "rows": 2545,
+      "unique": 2545,
+      "positiveValue": 2545,
+      "validDate": 2545,
+      "sourceLinks": 2545
+    },
+    {
+      "dataset": "Price certificates",
+      "rows": 3753,
+      "unique": 3753,
+      "positiveValue": 3753,
+      "validDate": 0,
+      "sourceLinks": 3753
+    }
+  ],
+  "validation": {
+    "proceduralLots": 5,
+    "contractMatches": 0,
+    "heldoutMatches": 0,
+    "fraudLabels": 0
+  }
+}

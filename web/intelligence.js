@@ -60,6 +60,11 @@ function set2025Periods(){
    const historic=q.querySelector('option[value="2024:3"]').parentElement;
    historic.prepend(new Option("2024 · "+budgetCopy[lang].labels[0],"2024:4"));
  }
+ let history=q.querySelector('#budgetHistory');
+ if(byKind("budget").some(r=>r.year<2023)){
+   if(!history){history=document.createElement("optgroup");history.id="budgetHistory";history.label="2020–2022 · MEF";q.append(history)}
+   history.replaceChildren(...[2022,2021,2020].filter(y=>byKind("budget").some(r=>r.year===y)).map(y=>new Option(y+" · "+budgetCopy[lang].labels[0],y+":4")));
+ }
  const annual=q.querySelector('option[value="2024:4"]');
  if(annual)annual.textContent="2024 · "+budgetCopy[lang].labels[0];
  const fromURL=new URLSearchParams(location.search).get("period");
@@ -68,7 +73,7 @@ function set2025Periods(){
 }
 function budget(){
  set2025Periods();
- const period=$("quarter").value,is2025=period.startsWith("2025:"),is2024Annual=period==="2024:4";
+ const period=$("quarter").value,is2025=period.startsWith("2025:"),is2024Annual=period==="2024:4",isHistory=/^202[0-2]:4$/.test(period);
  const a=byKind("budget").filter(r=>r.year+":"+r.quarter===period&&matches(r,$("budgetSearch").value,["agency","code"]));
  const pair=r=>Number.isFinite(r.actual)&&Number.isFinite(r.plan);
  const ratio=r=>pair(r)&&r.plan>0?r.actual/r.plan*100:NaN;
@@ -89,6 +94,10 @@ function budget(){
  }else if(is2024Annual){
    const descriptions={en:"2024 annual amounts in million UZS (Table 15, official report). Actual expenditure matches the ministry web table for all 50 included agencies; plans are from the PDF only. Four conflicting agencies and aggregate rows were withheld. Do not add cumulative periods.",uz:"2024-yil yillik summalar mln so‘mda (rasmiy hisobot, 15-jadval). 50 idora ijrosi vazirlik veb-jadvali bilan mos; reja faqat PDFdan. To‘rtta tafovutli idora va jamlanma qatorlar chiqarildi. Davrlarni qo‘shmang.",ru:"Годовые суммы за 2024 год в млн сумов (таблица 15 официального отчёта). Исполнение 50 ведомств совпадает с веб-таблицей; план взят только из PDF. Четыре расхождения и сводные строки исключены. Не складывайте накопительные периоды."};
    note.textContent=descriptions[lang];$("budgetHead").innerHTML=header(["agency","plan","actualM","gapM","execution","source"]);
+ }else if(isHistory){
+   note.textContent={en:"Annual first-level allocations in billion UZS. Plan and actual checked against the official PDF within 0.05 billion UZS; residual aggregates and disagreements excluded. The table retains the web source rounding.",uz:"Yillik birinchi darajali ajratmalar mlrd so‘mda. Reja va ijro rasmiy PDF bilan 0,05 mlrd so‘m chegarasida tekshirildi; umumiy va tafovutli qatorlar chiqarildi.",ru:"Годовые ассигнования первого уровня в млрд сумов. План и исполнение сверены с PDF с допуском 0,05 млрд сумов; агрегаты и расхождения исключены."}[lang];
+   const h={en:["Plan (billion UZS)","Actual (billion UZS)","Gap (billion UZS)"],uz:["Reja (mlrd so‘m)","Ijro (mlrd so‘m)","Farq (mlrd so‘m)"],ru:["План (млрд сумов)","Исполнение (млрд сумов)","Разница (млрд сумов)"]};
+   $("budgetHead").innerHTML="<tr>"+[t("agency"),...h[lang],t("execution"),t("source")].map(x=>"<th>"+esc(x)+"</th>").join("")+"</tr>";
  }else if(historical){
    const desc={en:"Source units: monetary scale not explicitly stated. Values are unconverted. 2024 periods are cumulative; 2023 is annual. Compare only within the selected period.",uz:"Manba birligi: pul miqyosi aniq ko‘rsatilmagan. Qiymatlar o‘zgartirilmagan. 2024 davrlari jamlanma, 2023 yillik. Faqat tanlangan davr ichida taqqoslang.",ru:"Единицы источника: денежный масштаб не указан явно. Значения не пересчитаны. Периоды 2024 года накопительные, 2023 — годовой. Сравнивайте только внутри выбранного периода."};
    const h={en:["Plan (source units)","Actual (source units)","Gap (source units)"],uz:["Reja (manba birligi)","Ijro (manba birligi)","Farq (manba birligi)"],ru:["План (ед. источника)","Исполнение (ед. источника)","Разница (ед. источника)"]};

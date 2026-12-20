@@ -1,0 +1,3 @@
+# Model robustness and budget-source audit (20 December 2026)
+
+The public results are at `/robustness.html` and `/robustness-results.json`. Six deterministic configurations compare three chronological training targets, three random seeds (at the 65% target) and amount-only feature ablation. No outcome labels or accuracy claims. The 171 historical budget observations are corroborated using Ministry of Economy and Finance annual web and PDF tables; aggregates and mismatches excluded. The importer and audit runner are supplied as source code. They require the matching local source inputs, not bundled in this public repository. The live Vercel frontend reads the maintained public backend, not a standalone copy of the database.
