@@ -56,13 +56,19 @@ function set2025Periods(){
  group.id="budget2025";group.label="2025 · MEF";
  group.replaceChildren(...[4,3,2,1].map((n,i)=>new Option("2025 · "+budgetCopy[lang].labels[i],"2025:"+n)));
  if(!previous)q.insertBefore(group,q.children[1]||null);
+ if(byKind("budget").some(r=>r.year===2024&&r.quarter===4&&r.unit==="million UZS")&&!q.querySelector('option[value="2024:4"]')){
+   const historic=q.querySelector('option[value="2024:3"]').parentElement;
+   historic.prepend(new Option("2024 · "+budgetCopy[lang].labels[0],"2024:4"));
+ }
+ const annual=q.querySelector('option[value="2024:4"]');
+ if(annual)annual.textContent="2024 · "+budgetCopy[lang].labels[0];
  const fromURL=new URLSearchParams(location.search).get("period");
  if(!previous&&[...q.options].some(o=>o.value===fromURL))q.value=fromURL;
  else if([...q.options].some(o=>o.value===old))q.value=old;
 }
 function budget(){
  set2025Periods();
- const period=$("quarter").value,is2025=period.startsWith("2025:");
+ const period=$("quarter").value,is2025=period.startsWith("2025:"),is2024Annual=period==="2024:4";
  const a=byKind("budget").filter(r=>r.year+":"+r.quarter===period&&matches(r,$("budgetSearch").value,["agency","code"]));
  const pair=r=>Number.isFinite(r.actual)&&Number.isFinite(r.plan);
  const ratio=r=>pair(r)&&r.plan>0?r.actual/r.plan*100:NaN;
@@ -80,6 +86,9 @@ function budget(){
  if(is2025){
    note.textContent=copy.note;
    $("budgetHead").innerHTML="<tr>"+[t("agency"),t("actual")+" ("+copy.unit+")",t("source")].map(x=>"<th>"+esc(x)+"</th>").join("")+"</tr>";
+ }else if(is2024Annual){
+   const descriptions={en:"2024 annual amounts in million UZS (Table 15, official report). Actual expenditure matches the ministry web table for all 50 included agencies; plans are from the PDF only. Four conflicting agencies and aggregate rows were withheld. Do not add cumulative periods.",uz:"2024-yil yillik summalar mln so‘mda (rasmiy hisobot, 15-jadval). 50 idora ijrosi vazirlik veb-jadvali bilan mos; reja faqat PDFdan. To‘rtta tafovutli idora va jamlanma qatorlar chiqarildi. Davrlarni qo‘shmang.",ru:"Годовые суммы за 2024 год в млн сумов (таблица 15 официального отчёта). Исполнение 50 ведомств совпадает с веб-таблицей; план взят только из PDF. Четыре расхождения и сводные строки исключены. Не складывайте накопительные периоды."};
+   note.textContent=descriptions[lang];$("budgetHead").innerHTML=header(["agency","plan","actualM","gapM","execution","source"]);
  }else if(historical){
    const desc={en:"Source units: monetary scale not explicitly stated. Values are unconverted. 2024 periods are cumulative; 2023 is annual. Compare only within the selected period.",uz:"Manba birligi: pul miqyosi aniq ko‘rsatilmagan. Qiymatlar o‘zgartirilmagan. 2024 davrlari jamlanma, 2023 yillik. Faqat tanlangan davr ichida taqqoslang.",ru:"Единицы источника: денежный масштаб не указан явно. Значения не пересчитаны. Периоды 2024 года накопительные, 2023 — годовой. Сравнивайте только внутри выбранного периода."};
    const h={en:["Plan (source units)","Actual (source units)","Gap (source units)"],uz:["Reja (manba birligi)","Ijro (manba birligi)","Farq (manba birligi)"],ru:["План (ед. источника)","Исполнение (ед. источника)","Разница (ед. источника)"]};
