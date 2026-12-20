@@ -44,14 +44,55 @@ function prices(){
  $("referenceNote").textContent=a.length+" · "+t("referenceCount")+" · "+t("pricesNotice");$("referenceHead").innerHTML=header(["certificate","item","buyer","quantity","price","source"]);
  $("referenceRows").innerHTML=pageRows(a,"r","referencePage").map(r=>tr([esc(r.id),esc(r.item)+'<span class="sub">'+esc(r.code)+'</span>',esc(r.buyer),esc(fmt(r.quantity,3)),esc(fmt(r.price,2)),link(r)])).join("")||tr([esc(t("none"))]);
 }
+const budgetCopy = {
+ en:{labels:["Full year","9 months","6 months","Q1"],planAbsent:"Plan not published in this table",unit:"billion UZS",note:"2025 actual execution as published in billion UZS. The four reporting periods are cumulative: do not add them together. Planned amounts are unavailable in this source.",preview:"Preview · The 2025 figures are staged in this budget view, not added to production search."},
+ uz:{labels:["Yillik","9 oylik","6 oylik","1-chorak"],planAbsent:"Bu jadvalda reja e’lon qilinmagan",unit:"mlrd so‘m",note:"2025-yil amaldagi ijrosi manbada mlrd so‘mda berilgan. To‘rt davr jamlanma: ularni bir-biriga qo‘shmang. Bu manbada reja ko‘rsatilmagan.",preview:"Sinov versiyasi · 2025-yil raqamlari bu sahifada mavjud, ammo asosiy qidiruvga hali qo‘shilmagan."},
+ ru:{labels:["Год","9 месяцев","6 месяцев","I квартал"],planAbsent:"План в этой таблице не опубликован",unit:"млрд сумов",note:"Исполнение за 2025 год приведено в млрд сумов. Все четыре периода накопительные: не складывайте их. Плановые суммы в источнике не указаны.",preview:"Предпросмотр · Данные за 2025 год доступны здесь и пока не добавлены в основной поиск."}
+};
+function set2025Periods(){
+ const q=$("quarter"),old=q.value,previous=$("budget2025");
+ if(!byKind("budget").some(r=>r.year===2025&&r.unit==="billion UZS"))return;
+ const group=previous||document.createElement("optgroup");
+ group.id="budget2025";group.label="2025 · MEF";
+ group.replaceChildren(...[4,3,2,1].map((n,i)=>new Option("2025 · "+budgetCopy[lang].labels[i],"2025:"+n)));
+ if(!previous)q.insertBefore(group,q.children[1]||null);
+ const fromURL=new URLSearchParams(location.search).get("period");
+ if(!previous&&[...q.options].some(o=>o.value===fromURL))q.value=fromURL;
+ else if([...q.options].some(o=>o.value===old))q.value=old;
+}
 function budget(){
- let ratio=r=>r.plan>0?r.actual/r.plan*100:NaN, a=byKind("budget").filter(r=>r.year+":"+r.quarter===$("quarter").value&&matches(r,$("budgetSearch").value,["agency","code"]));
- let sort=$("budgetSort").value;a.sort((x,y)=>sort==="ratio"?((ratio(y)||0)-(ratio(x)||0)):sort==="gap"?Math.abs(y.actual-y.plan)-Math.abs(x.actual-x.plan):y.actual-x.actual);filtered=a;
- $("budgetMetrics").innerHTML=metric(t("agencyRows"),fmt(a.length),t("notSum"))+metric(t("medianExecution"),pct(median(a.map(ratio).filter(Number.isFinite))),t("sample"))+metric(t("overPlan"),fmt(a.filter(r=>r.actual>r.plan).length),t("notProof"));
- const historical=!$("quarter").value.startsWith("2026:");
+ set2025Periods();
+ const period=$("quarter").value,is2025=period.startsWith("2025:");
+ const a=byKind("budget").filter(r=>r.year+":"+r.quarter===period&&matches(r,$("budgetSearch").value,["agency","code"]));
+ const pair=r=>Number.isFinite(r.actual)&&Number.isFinite(r.plan);
+ const ratio=r=>pair(r)&&r.plan>0?r.actual/r.plan*100:NaN;
+ const sortSelect=$("budgetSort");
+ for(const opt of sortSelect.options)if(opt.value!=="amount")opt.disabled=is2025;
+ if(is2025&&sortSelect.value!=="amount")sortSelect.value="amount";
+ const sort=sortSelect.value;
+ a.sort((x,y)=>sort==="ratio"?((ratio(y)||-Infinity)-(ratio(x)||-Infinity)):sort==="gap"?((pair(y)?Math.abs(y.actual-y.plan):-1)-(pair(x)?Math.abs(x.actual-x.plan):-1)):((y.actual??-1)-(x.actual??-1)));
+ filtered=a;
+ const comparable=a.filter(pair),copy=budgetCopy[lang];
+ $("budgetMetrics").innerHTML=metric(t("agencyRows"),fmt(a.length),t("notSum"))+
+    (is2025?metric(t("actual"),copy.unit,copy.planAbsent):metric(t("medianExecution"),pct(median(a.map(ratio).filter(Number.isFinite))),t("sample"))+metric(t("overPlan"),comparable.length?fmt(comparable.filter(r=>r.actual>r.plan).length):"—",t("notProof")));
+ const historical=!period.startsWith("2026:");
  const note=document.querySelector('#budget [data-i="budgetNote"]');
- if(historical){const desc={en:"Source units: monetary scale not explicitly stated. Values are unconverted. 2024 periods are cumulative; 2023 is annual. Compare only within the selected period.",uz:"Manba birligi: pul miqyosi aniq ko‘rsatilmagan. Qiymatlar o‘zgartirilmagan. 2024 davrlari jamlanma, 2023 yillik. Faqat tanlangan davr ichida taqqoslang.",ru:"Единицы источника: денежный масштаб не указан явно. Значения не пересчитаны. Периоды 2024 года накопительные, 2023 — годовой. Сравнивайте только внутри выбранного периода."};note.textContent=desc[lang]||desc.en;const headings={en:["Plan (source units)","Actual (source units)","Gap (source units)"],uz:["Reja (manba birligi)","Ijro (manba birligi)","Farq (manba birligi)"],ru:["План (ед. источника)","Исполнение (ед. источника)","Разница (ед. источника)"]};$("budgetHead").innerHTML="<tr>"+[t("agency"),...(headings[lang]||headings.en),t("execution"),t("source")].map(x=>"<th>"+esc(x)+"</th>").join("")+"</tr>"}else{note.textContent=t("budgetNote");$("budgetHead").innerHTML=header(["agency","plan","actualM","gapM","execution","source"])}
- $("budgetRows").innerHTML=pageRows(a,"b","budgetPage").map(r=>tr([esc(r.agency)+'<span class="sub">'+esc(r.code)+' · '+esc(r.period||r.year+' Q'+r.quarter)+'</span>',fmt(r.plan,1),fmt(r.actual,1),fmt(r.actual-r.plan,1),'<div class="ratio"><div class="int-track"><span class="int-fill" style="width:'+Math.min(100,Math.max(0,ratio(r)||0))+'%"></span></div>'+pct(ratio(r))+'</div>',link(r)])).join("")||tr([esc(t("none"))]);
+ if(is2025){
+   note.textContent=copy.note+(document.body.dataset.budgetPreview==="true"?" "+copy.preview:"");
+   $("budgetHead").innerHTML="<tr>"+[t("agency"),t("actual")+" ("+copy.unit+")",t("source")].map(x=>"<th>"+esc(x)+"</th>").join("")+"</tr>";
+ }else if(historical){
+   const desc={en:"Source units: monetary scale not explicitly stated. Values are unconverted. 2024 periods are cumulative; 2023 is annual. Compare only within the selected period.",uz:"Manba birligi: pul miqyosi aniq ko‘rsatilmagan. Qiymatlar o‘zgartirilmagan. 2024 davrlari jamlanma, 2023 yillik. Faqat tanlangan davr ichida taqqoslang.",ru:"Единицы источника: денежный масштаб не указан явно. Значения не пересчитаны. Периоды 2024 года накопительные, 2023 — годовой. Сравнивайте только внутри выбранного периода."};
+   const h={en:["Plan (source units)","Actual (source units)","Gap (source units)"],uz:["Reja (manba birligi)","Ijro (manba birligi)","Farq (manba birligi)"],ru:["План (ед. источника)","Исполнение (ед. источника)","Разница (ед. источника)"]};
+   note.textContent=desc[lang];$("budgetHead").innerHTML="<tr>"+[t("agency"),...h[lang],t("execution"),t("source")].map(x=>"<th>"+esc(x)+"</th>").join("")+"</tr>";
+ }else{note.textContent=t("budgetNote");$("budgetHead").innerHTML=header(["agency","plan","actualM","gapM","execution","source"]);}
+ $("budgetRows").innerHTML=pageRows(a,"b","budgetPage").map(r=>{
+   const agency=esc(r.agency)+'<span class="sub">'+esc(r.code)+(is2025?"":" · "+esc(r.period||r.year+" Q"+r.quarter))+'</span>';
+   const value=fmt(r.actual,is2025?0:1);
+   if(is2025)return tr([agency,value,link(r)]);
+   const r0=ratio(r);
+   const bar=Number.isFinite(r0)?'<div class="ratio"><div class="int-track"><span class="int-fill" style="width:'+Math.min(100,Math.max(0,r0))+'%"></span></div>'+pct(r0)+'</div>':"—";
+   return tr([agency,fmt(r.plan,1),value,pair(r)?fmt(r.actual-r.plan,1):"—",bar,link(r)]);
+ }).join("")||tr([esc(t("none"))]);
 }
 function sources(){filtered=meta.sources||[];$("sourceRows").innerHTML=filtered.map(r=>'<div class="source-row"><div><strong>'+esc(r.file)+'</strong><small>'+r.rows+' '+esc(t("sourceRows"))+(Number.isInteger(r.accepted)?' · '+r.accepted+' '+(lang==='ru'?'новых уникальных':lang==='uz'?'yangi noyob':'new unique')+' · '+esc(r.captureDate):'')+' · SHA-256 '+esc(r.sha256)+'</small></div>'+link(r)+'</div>').join("")+'<p class="int-note">'+esc(t("withheld"))+': '+JSON.stringify(meta.withheldConflicts||{}).replace(/[{}"]/g,"")+' · '+(meta.budgetSubrowsExcluded||0)+(lang==='ru'?' вложенных строк бюджета исключено.':' nested budget rows excluded.')+'</p>'}
 function render(){const sel=$("buyerType"),prior=sel.value;sel.replaceChildren(new Option(t("all"),""),new Option(t("Budget"),"Budget"),new Option(t("Corporate"),"Corporate"));sel.value=prior;document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));$("en").classList.toggle("lang-on",lang==="en");$("uz").classList.toggle("lang-on",lang==="uz");$("ru").classList.toggle("lang-on",lang==="ru");$("title").textContent=t(view);$("subtitle").textContent=t(({contracts:"contractSub",prices:"pricesSub",budget:"budgetSub",sources:"sourcesSub"})[view]);$("notice").textContent=t(view+"Notice");for(let v of ["contracts","prices","budget","sources"]){$(v).hidden=view!==v;document.querySelector('[data-view="'+v+'"]').classList.toggle("active",view===v)};if(data.length)({contracts,prices,budget,sources})[view]()}
@@ -63,7 +104,20 @@ document.querySelectorAll("[data-page]").forEach(e=>e.onclick=()=>{let [k,n]=e.d
 function csv(v){let s=String(v??"");if(/^[=+@\-]/.test(s)&&typeof v!=="number")s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
 $("export").onclick=()=>{if(!filtered.length)return;let keys=[...new Set(filtered.flatMap(Object.keys))],blob=new Blob(["\uFEFF"+keys.map(csv).join(",")+"\n"+filtered.map(r=>keys.map(k=>csv(r[k])).join(",")).join("\n")],{type:"text/csv"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="openlens-"+view+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 render();
-fetch("/api/intelligence",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Data request failed");return r.json()}).then(j=>{if(!Array.isArray(j.records))throw Error("Invalid data");data=j.records;meta=j.metadata;choose($("method"),[...new Set(byKind("contract").map(r=>r.method))].sort());choose($("referenceCode"),[...new Set(byKind("reference").map(r=>r.code))].sort());$("loading").hidden=true;$("views").hidden=false;render()}).catch(()=>{$("loading").textContent=t("failed")});
+fetch("/api/intelligence",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Data request failed");return r.json()}).then(async j=>{
+ if(!Array.isArray(j.records))throw Error("Invalid data");
+ if(document.body.dataset.budgetPreview==="true"&&!j.records.some(r=>r.kind==="budget"&&r.year===2025)){
+  try{
+   const response=await fetch("budget-2025.json",{cache:"no-store"});
+   if(!response.ok)throw Error("Preview budget unavailable");
+   const staged=await response.json();
+   const rows=staged.records,source=staged.sources?.[0],prior=new Set(j.records.map(r=>r.id));
+   if(source?.source!=="https://gov.uz/oz/imv/sections/view/146264"||source?.accepted!==rows?.length||!rows.length||new Set(rows.map(r=>r.id)).size!==rows.length||
+      !rows.every(r=>r.kind==="budget"&&r.year===2025&&[1,2,3,4].includes(r.quarter)&&r.plan===null&&r.unit==="billion UZS"&&r.source===source.source&&!prior.has(r.id)&&Number.isSafeInteger(r.actual)&&r.actual>=0))throw Error("Invalid preview budget");
+   j={...j,records:[...j.records,...rows],metadata:{...j.metadata,sources:[...(j.metadata.sources||[]),source]}};
+  }catch(error){console.warn("2025 preview unavailable; keeping backend records.",error);}
+ }
+ data=j.records;meta=j.metadata;choose($("method"),[...new Set(byKind("contract").map(r=>r.method))].sort());choose($("referenceCode"),[...new Set(byKind("reference").map(r=>r.code))].sort());$("loading").hidden=true;$("views").hidden=false;render()}).catch(()=>{$("loading").textContent=t("failed")});
 
 function renderNetwork(a){
  let el=$("buyerNetwork"),old=el.value;let buyers=group(a,r=>r.buyer,()=>1);
