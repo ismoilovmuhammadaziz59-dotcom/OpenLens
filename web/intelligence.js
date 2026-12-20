@@ -78,7 +78,7 @@ function budget(){
  const historical=!period.startsWith("2026:");
  const note=document.querySelector('#budget [data-i="budgetNote"]');
  if(is2025){
-   note.textContent=copy.note+(document.body.dataset.budgetPreview==="true"?" "+copy.preview:"");
+   note.textContent=copy.note;
    $("budgetHead").innerHTML="<tr>"+[t("agency"),t("actual")+" ("+copy.unit+")",t("source")].map(x=>"<th>"+esc(x)+"</th>").join("")+"</tr>";
  }else if(historical){
    const desc={en:"Source units: monetary scale not explicitly stated. Values are unconverted. 2024 periods are cumulative; 2023 is annual. Compare only within the selected period.",uz:"Manba birligi: pul miqyosi aniq ko‘rsatilmagan. Qiymatlar o‘zgartirilmagan. 2024 davrlari jamlanma, 2023 yillik. Faqat tanlangan davr ichida taqqoslang.",ru:"Единицы источника: денежный масштаб не указан явно. Значения не пересчитаны. Периоды 2024 года накопительные, 2023 — годовой. Сравнивайте только внутри выбранного периода."};
@@ -104,19 +104,8 @@ document.querySelectorAll("[data-page]").forEach(e=>e.onclick=()=>{let [k,n]=e.d
 function csv(v){let s=String(v??"");if(/^[=+@\-]/.test(s)&&typeof v!=="number")s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
 $("export").onclick=()=>{if(!filtered.length)return;let keys=[...new Set(filtered.flatMap(Object.keys))],blob=new Blob(["\uFEFF"+keys.map(csv).join(",")+"\n"+filtered.map(r=>keys.map(k=>csv(r[k])).join(",")).join("\n")],{type:"text/csv"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="openlens-"+view+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 render();
-fetch("/api/intelligence",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Data request failed");return r.json()}).then(async j=>{
+fetch("/api/intelligence",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Data request failed");return r.json()}).then(j=>{
  if(!Array.isArray(j.records))throw Error("Invalid data");
- if(document.body.dataset.budgetPreview==="true"&&!j.records.some(r=>r.kind==="budget"&&r.year===2025)){
-  try{
-   const response=await fetch("budget-2025.json",{cache:"no-store"});
-   if(!response.ok)throw Error("Preview budget unavailable");
-   const staged=await response.json();
-   const rows=staged.records,source=staged.sources?.[0],prior=new Set(j.records.map(r=>r.id));
-   if(source?.source!=="https://gov.uz/oz/imv/sections/view/146264"||source?.accepted!==rows?.length||!rows.length||new Set(rows.map(r=>r.id)).size!==rows.length||
-      !rows.every(r=>r.kind==="budget"&&r.year===2025&&[1,2,3,4].includes(r.quarter)&&r.plan===null&&r.unit==="billion UZS"&&r.source===source.source&&!prior.has(r.id)&&Number.isSafeInteger(r.actual)&&r.actual>=0))throw Error("Invalid preview budget");
-   j={...j,records:[...j.records,...rows],metadata:{...j.metadata,sources:[...(j.metadata.sources||[]),source]}};
-  }catch(error){console.warn("2025 preview unavailable; keeping backend records.",error);}
- }
  data=j.records;meta=j.metadata;choose($("method"),[...new Set(byKind("contract").map(r=>r.method))].sort());choose($("referenceCode"),[...new Set(byKind("reference").map(r=>r.code))].sort());$("loading").hidden=true;$("views").hidden=false;render()}).catch(()=>{$("loading").textContent=t("failed")});
 
 function renderNetwork(a){
