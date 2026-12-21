@@ -65,6 +65,11 @@ function set2025Periods(){
    if(!history){history=document.createElement("optgroup");history.id="budgetHistory";history.label="2020–2022 · MEF";q.append(history)}
    history.replaceChildren(...[2022,2021,2020].filter(y=>byKind("budget").some(r=>r.year===y)).map(y=>new Option(y+" · "+budgetCopy[lang].labels[0],y+":4")));
  }
+ let newPeriods=q.querySelector("#budgetQuarters");
+ if(byKind("budget").some(r=>(r.year===2022&&r.quarter===1)||(r.year===2023&&[1,3].includes(r.quarter)))){
+   if(!newPeriods){newPeriods=document.createElement("optgroup");newPeriods.id="budgetQuarters";newPeriods.label="2022–2023 · MEF";q.append(newPeriods)}
+   newPeriods.replaceChildren(...[[2023,3],[2023,1],[2022,1]].filter(([y,n])=>byKind("budget").some(r=>r.year===y&&r.quarter===n)).map(([y,n])=>new Option(y+" · "+budgetCopy[lang].labels[4-n],y+":"+n)));
+ }
  const annual=q.querySelector('option[value="2024:4"]');
  if(annual)annual.textContent="2024 · "+budgetCopy[lang].labels[0];
  const fromURL=new URLSearchParams(location.search).get("period");
@@ -73,7 +78,7 @@ function set2025Periods(){
 }
 function budget(){
  set2025Periods();
- const period=$("quarter").value,is2025=period.startsWith("2025:"),is2024Annual=period==="2024:4",isHistory=/^202[0-2]:4$/.test(period);
+ const period=$("quarter").value,is2025=period.startsWith("2025:"),is2024Annual=period==="2024:4",isHistory=/^202[0-2]:4$/.test(period),isQuarterPDF=["2022:1","2023:1","2023:3"].includes(period);
  const a=byKind("budget").filter(r=>r.year+":"+r.quarter===period&&matches(r,$("budgetSearch").value,["agency","code"]));
  const pair=r=>Number.isFinite(r.actual)&&Number.isFinite(r.plan);
  const ratio=r=>pair(r)&&r.plan>0?r.actual/r.plan*100:NaN;
@@ -94,6 +99,10 @@ function budget(){
  }else if(is2024Annual){
    const descriptions={en:"2024 annual amounts in million UZS (Table 15, official report). Actual expenditure matches the ministry web table for all 50 included agencies; plans are from the PDF only. Four conflicting agencies and aggregate rows were withheld. Do not add cumulative periods.",uz:"2024-yil yillik summalar mln so‘mda (rasmiy hisobot, 15-jadval). 50 idora ijrosi vazirlik veb-jadvali bilan mos; reja faqat PDFdan. To‘rtta tafovutli idora va jamlanma qatorlar chiqarildi. Davrlarni qo‘shmang.",ru:"Годовые суммы за 2024 год в млн сумов (таблица 15 официального отчёта). Исполнение 50 ведомств совпадает с веб-таблицей; план взят только из PDF. Четыре расхождения и сводные строки исключены. Не складывайте накопительные периоды."};
    note.textContent=descriptions[lang];$("budgetHead").innerHTML=header(["agency","plan","actualM","gapM","execution","source"]);
+ }else if(isQuarterPDF){
+   note.textContent={en:"Named agency totals from original Ministry reports, normalized to billion UZS; original Cyrillic labels retained. Amounts cross-checked across two PDF extraction methods. Do not sum cumulative periods.",uz:"Vazirlikning asl hisobotlaridan idora summalari, mlrd so‘mga keltirilgan. Asl kirill nomlari saqlangan. Jamlanma davrlarni qo‘shmang.",ru:"Итоги ведомств из оригинальных отчётов министерства, пересчитанные в млрд сумов. Сохранены исходные названия. Не складывайте накопительные периоды."}[lang];
+   const h={en:["Plan (billion UZS)","Actual (billion UZS)","Gap (billion UZS)"],uz:["Reja (mlrd so‘m)","Ijro (mlrd so‘m)","Farq (mlrd so‘m)"],ru:["План (млрд сумов)","Исполнение (млрд сумов)","Разница (млрд сумов)"]};
+   $("budgetHead").innerHTML="<tr>"+[t("agency"),...h[lang],t("execution"),t("source")].map(x=>"<th>"+esc(x)+"</th>").join("")+"</tr>";
  }else if(isHistory){
    note.textContent={en:"Annual first-level allocations in billion UZS. Plan and actual checked against the official PDF within 0.05 billion UZS; residual aggregates and disagreements excluded. The table retains the web source rounding.",uz:"Yillik birinchi darajali ajratmalar mlrd so‘mda. Reja va ijro rasmiy PDF bilan 0,05 mlrd so‘m chegarasida tekshirildi; umumiy va tafovutli qatorlar chiqarildi.",ru:"Годовые ассигнования первого уровня в млрд сумов. План и исполнение сверены с PDF с допуском 0,05 млрд сумов; агрегаты и расхождения исключены."}[lang];
    const h={en:["Plan (billion UZS)","Actual (billion UZS)","Gap (billion UZS)"],uz:["Reja (mlrd so‘m)","Ijro (mlrd so‘m)","Farq (mlrd so‘m)"],ru:["План (млрд сумов)","Исполнение (млрд сумов)","Разница (млрд сумов)"]};
@@ -105,11 +114,11 @@ function budget(){
  }else{note.textContent=t("budgetNote");$("budgetHead").innerHTML=header(["agency","plan","actualM","gapM","execution","source"]);}
  $("budgetRows").innerHTML=pageRows(a,"b","budgetPage").map(r=>{
    const agency=esc(r.agency)+'<span class="sub">'+esc(r.code)+(is2025?"":" · "+esc(r.period||r.year+" Q"+r.quarter))+'</span>';
-   const value=fmt(r.actual,is2025?0:1);
+   const value=fmt(r.actual,is2025?0:isQuarterPDF?4:1);
    if(is2025)return tr([agency,value,link(r)]);
    const r0=ratio(r);
    const bar=Number.isFinite(r0)?'<div class="ratio"><div class="int-track"><span class="int-fill" style="width:'+Math.min(100,Math.max(0,r0))+'%"></span></div>'+pct(r0)+'</div>':"—";
-   return tr([agency,fmt(r.plan,1),value,pair(r)?fmt(r.actual-r.plan,1):"—",bar,link(r)]);
+   return tr([agency,fmt(r.plan,isQuarterPDF?4:1),value,pair(r)?fmt(r.actual-r.plan,isQuarterPDF?4:1):"—",bar,link(r)]);
  }).join("")||tr([esc(t("none"))]);
 }
 function sources(){filtered=meta.sources||[];$("sourceRows").innerHTML=filtered.map(r=>'<div class="source-row"><div><strong>'+esc(r.file)+'</strong><small>'+r.rows+' '+esc(t("sourceRows"))+(Number.isInteger(r.accepted)?' · '+r.accepted+' '+(lang==='ru'?'новых уникальных':lang==='uz'?'yangi noyob':'new unique')+' · '+esc(r.captureDate):'')+' · SHA-256 '+esc(r.sha256)+'</small></div>'+link(r)+'</div>').join("")+'<p class="int-note">'+esc(t("withheld"))+': '+JSON.stringify(meta.withheldConflicts||{}).replace(/[{}"]/g,"")+' · '+(meta.budgetSubrowsExcluded||0)+(lang==='ru'?' вложенных строк бюджета исключено.':' nested budget rows excluded.')+'</p>'}

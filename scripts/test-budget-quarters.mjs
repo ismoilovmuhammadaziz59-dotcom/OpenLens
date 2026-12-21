@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import app from '../dist/server/index.js';
+const result=await (await app.fetch(new Request('https://local.test/api/intelligence'),{})).json();
+const all=result.records.filter(r=>r.kind==='budget');
+const data=JSON.parse(fs.readFileSync('data/budget-quarters.json','utf8'));
+const ids=new Set(data.records.map(r=>r.id));
+const rows=all.filter(r=>ids.has(r.id));
+assert.equal(all.length,1040);assert.equal(rows.length,152);assert.equal(ids.size,152);
+assert.deepEqual([[2022,1],[2023,1],[2023,3]].map(([y,q])=>rows.filter(r=>r.year===y&&r.quarter===q).length),[58,46,48]);
+assert.ok(rows.every(r=>r.unit==='billion UZS'&&r.cumulative&&Number.isFinite(r.actual)&&Number.isFinite(r.plan)&&r.source.endsWith('#page='+r.sourcePage)));
+assert.ok(rows.every(r=>Math.abs(r.actual-r.pdfActual/(r.pdfUnit==='million UZS'?1000:1))<1e-8));
+assert.equal(rows.find(r=>r.id==='MEF-2022-1-1').actual,6194.2939);
+assert.equal(rows.find(r=>r.id==='MEF-2023-1-1').actual,8578);
+assert.equal(rows.find(r=>r.id==='MEF-2023-3-1').actual,27591.2518);
+assert.ok(!ids.has('MEF-2023-1-29'));assert.ok(data.sources.every(s=>/^[a-f0-9]{64}$/.test(s.sha256)));
+assert.equal((await (await app.fetch(new Request('https://local.test/api/search?kind=budget&year=2023&q=MEF-2023-3-1'),{})).json()).rows[0].id,'MEF-2023-3-1');
+console.log('PASS 152 new source-linked quarterly records, units, exclusions, unique IDs, source pages and canonical search.');

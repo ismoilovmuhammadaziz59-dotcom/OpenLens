@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import app from '../dist/server/index.js';
+const call=async path=>{
+  const r=await app.fetch(new Request('https://local.test'+path),{});
+  assert.equal(r.status,200);
+  return r.json();
+};
+const result=await call('/api/intelligence');
+const budget=result.records.filter(r=>r.kind==='budget');
+const rows=budget.filter(r=>r.year===2025);
+assert.equal(result.metadata.counts.budget,1040);
+assert.equal(budget.length,1040);
+assert.equal(rows.length,252);
+assert.equal(new Set(rows.map(r=>r.agency)).size,63);
+assert.deepEqual([1,2,3,4].map(q=>rows.filter(r=>r.quarter===q).length),[63,63,63,63]);
+assert.ok(rows.every(r=>r.plan===null&&r.unit==='billion UZS'&&r.cumulative));
+assert.equal(new Set(rows.map(r=>r.agency+'|'+r.period)).size,252);
+assert.equal(rows.find(r=>r.id==='MEF-2025-4-1').actual,58871);
+assert.equal(rows.find(r=>r.id==='MEF-2025-2-10').actual,3613);
+assert.ok(rows.some(r=>r.actual===0));
+assert.equal(result.records.filter(r=>r.kind==='contract').length,2545);
+assert.equal(result.records.filter(r=>r.kind==='reference').length,3753);
+const search=await call('/api/search?kind=budget&year=2025');
+assert.equal(search.count,252);
+assert.ok(search.rows.every(r=>Number.isFinite(r.value)&&r.unit==='billion UZS'&&r.source==='https://gov.uz/oz/imv/sections/view/146264'));
+const match=await call('/api/search?kind=budget&year=2025&q=MEF-2025-4-1');
+assert.equal(match.rows.find(r=>r.id==='MEF-2025-4-1').value,58871);
+console.log('PASS budget coverage, source units, null plan, exact examples and canonical search');

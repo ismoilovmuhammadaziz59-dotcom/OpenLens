@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import app from '../dist/server/index.js';
+const get=async p=>(await app.fetch(new Request('https://local.test'+p),{})).json();
+const data=await get('/api/intelligence'), budget=data.records.filter(r=>r.kind==='budget'), annual=budget.filter(r=>r.year===2024&&r.quarter===4);
+assert.equal(data.metadata.counts.budget,1040);
+assert.equal(budget.length,1040);
+assert.equal(annual.length,50);
+assert.equal(new Set(annual.map(r=>r.agency)).size,50);
+assert.ok(annual.every(r=>r.unit==='million UZS'&&r.source.includes('pdf#page=')&&Number.isFinite(r.plan)&&r.corroborationSource.endsWith('/41024')));
+assert.ok(annual.every(r=>![7,10,21,24,55].includes(r.row)));
+assert.equal(annual[0].actual,49231907.1);
+const search=await get('/api/search?kind=budget&year=2024&q=MEF-2024-4-1');
+assert.equal(search.rows.find(r=>r.id==='MEF-2024-4-1').value,49231907.1);
+assert.equal(search.rows.find(r=>r.id==='MEF-2024-4-1').unit,'million UZS');
+console.log('PASS 50 matched annual observations, exclusions, units and global search');
