@@ -40,3 +40,7 @@ OpenLens does not cover every procurement in Uzbekistan. Exact product codes do 
 ## Use
 
 For reviewers and university admissions officers: start with the live platform linked above, then examine the source in `web/`, `worker/`, `scripts/` and `drizzle/`. No license for redistribution of underlying third-party records is granted by this repository.
+
+## Scheduled disclosure collection
+
+The [institutional collector](scripts/collect_institutional.py) checks 11 official source pages, uses bounded transient-error retries, verifies file signatures and SHA-256 fingerprints against 91 known report URLs, and stages new or revised reports for review. The weekly workflow runs Mondays at 09:23 Tashkent time and uploads metadata only, not private identifiers or original files. It never overwrites production records; original source bytes and validated row extraction are required for ingestion. Run `python -m unittest discover -s scripts -p 'test_collect*.py'` to test. Current verified institutional snapshot: 1,837 observations; target: 3,000. The collection workflow is not independent research validation.
