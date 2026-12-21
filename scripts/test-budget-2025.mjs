@@ -19,7 +19,7 @@ assert.equal(rows.find(r=>r.id==='MEF-2025-4-1').actual,58871);
 assert.equal(rows.find(r=>r.id==='MEF-2025-2-10').actual,3613);
 assert.ok(rows.some(r=>r.actual===0));
 assert.equal(result.records.filter(r=>r.kind==='contract').length,2545);
-assert.equal(result.records.filter(r=>r.kind==='reference').length,3753);
+assert.equal(result.records.filter(r=>r.kind==='reference').length,5631);
 const search=await call('/api/search?kind=budget&year=2025');
 assert.equal(search.count,252);
 assert.ok(search.rows.every(r=>Number.isFinite(r.value)&&r.unit==='billion UZS'&&r.source==='https://gov.uz/oz/imv/sections/view/146264'));

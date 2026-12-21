@@ -1,6 +1,6 @@
 {
-  "snapshot": "2026-12-20",
-  "datasetSHA256": "dd6db4101bbef3d5e153c8b7ff485ddb79fc461c516168ce999691afee127ad6",
+  "snapshot": "2026-12-21",
+  "datasetSHA256": "3dedd5339930590b1669b938ca8fd54f286ea4209783a49ce3125e8dcc4c49e8",
   "method": "Frozen source snapshot. Date-disjoint split within procurement methods, minimum 25 training rows and 8 test rows. 100 isolation trees, max 64 training examples per tree, training 90th percentile cutoff. Robust baseline uses absolute median deviation of log contract value. No outcome labels. Same held-out contracts when varying seed or features; different test sets when varying split.",
   "experiments": [
     {
@@ -195,11 +195,11 @@
     },
     {
       "dataset": "Price certificates",
-      "rows": 3753,
-      "unique": 3753,
-      "positiveValue": 3753,
+      "rows": 5631,
+      "unique": 5631,
+      "positiveValue": 5631,
       "validDate": 0,
-      "sourceLinks": 3753
+      "sourceLinks": 5631
     }
   ],
   "validation": {

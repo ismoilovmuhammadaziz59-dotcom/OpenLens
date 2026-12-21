@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import worker from '../dist/server/index.js';
 const seed=JSON.parse(fs.readFileSync('data/records.json')),intel=JSON.parse(fs.readFileSync('data/intelligence.json')).records,cases=JSON.parse(fs.readFileSync('data/cases.json')).records;
 const expansion=JSON.parse(fs.readFileSync('data/expansion.json'));
-const db={procurement:seed.concat(expansion.reports),intelligence:intel.concat(expansion.budget),official_cases:cases};
+const db={procurement:seed.concat(expansion.reports),intelligence:intel.concat(expansion.budget,JSON.parse(fs.readFileSync('data/budget-2025.json')).records,JSON.parse(fs.readFileSync('data/budget-2024-annual.json')).records,JSON.parse(fs.readFileSync('data/budget-history.json')).records,JSON.parse(fs.readFileSync('data/budget-quarters.json')).records),official_cases:cases};
 const env={DB:{prepare(q){const a=db[q.match(/FROM (\w+)/)?.[1]];return {first:async()=>({n:a.length}),all:async()=>({results:a.map(r=>({payload:JSON.stringify(r)}))})}}}};
 const req=new Request('https://test.invalid/api/model-study');
 const m=await worker.fetch(req,env).then(r=>r.json());
