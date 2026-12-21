@@ -27,8 +27,8 @@ const mining=snapshot.records.filter(r=>r.lotOnlyPdf);
 const miningSources=snapshot.sources.filter(r=>r.lotOnlyPdf);
 assert.equal(mining.length,507);assert.equal(miningSources.length,11);
 assert.equal(miningSources.reduce((a,s)=>a+s.accepted,0),507);
-assert.equal(snapshot.records.length,1837);
-assert.equal(new Set(snapshot.records.map(r=>r.id)).size,1837);
+assert.equal(snapshot.records.length,3230);
+assert.equal(new Set(snapshot.records.map(r=>r.id)).size,3230);
 assert(mining.every(r=>r.agency==='Ministry of Mining and Geology'&&/^\d{12,17}$/.test(r.id)&&!known.has(r.id)&&!corpIds.has(r.id)&&r.amount===null&&r.sourcePage>=1&&r.sourceRow>=1&&!Object.hasOwn(r,'supplier')&&miningSources.some(s=>s.source===r.source&&/^[a-f0-9]{64}$/.test(s.sha256))));
 const mine=await (await get('/api/search?kind=institution&q='+mining[0].id)).json();
 assert.equal(mine.count,1);assert.equal(mine.rows[0].value,null);assert.equal(mine.rows[0].source,mining[0].source+'#page='+mining[0].sourcePage);
@@ -46,3 +46,12 @@ for(const r of [assessment[0],assessment.at(-1)]){
  assert.equal(found.count,1);assert.equal(found.rows[0].value,null);assert.equal(found.rows[0].source,r.source+'#page='+r.sourcePage);assert.equal(found.rows[0].date,r.contractDate);
 }
 console.log('PASS assessment agency lot provenance, deduplication, source page links and withheld amounts.');
+
+const brb=snapshot.records.filter(r=>r.brbLotWorkbook);
+const brbSources=snapshot.sources.filter(s=>s.brbLotWorkbook);
+assert.equal(brb.length,1393);assert.equal(brbSources.length,1);
+assert.equal(brbSources[0].accepted,1393);assert.equal(brbSources[0].rejected,422);
+assert.match(brbSources[0].sha256,/^[a-f0-9]{64}$/);
+assert(brb.every(r=>r.agency==='Business Development Bank (BRB)'&&/^\d{12,17}$/.test(r.id)&&!known.has(r.id)&&!corpIds.has(r.id)&&r.amount===null&&r.sourceSheet&&r.sourceRow>=3&&!Object.hasOwn(r,'supplier')&&r.source===brbSources[0].source));
+for(const r of [brb[0],brb.at(-1)]){const a=await (await get('/api/search?kind=institution&q='+r.id)).json();assert.equal(a.count,1);assert.equal(a.rows[0].value,null);assert.equal(a.rows[0].source,r.source);assert.equal(a.rows[0].date,r.contractDate);}
+console.log('PASS BRB 1,393 source-linked distinct lot observations; 3,230 institutional disclosures, no inferred amounts or supplier names.');

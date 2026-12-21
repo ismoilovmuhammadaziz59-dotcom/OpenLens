@@ -4,9 +4,9 @@ const db={prepare(sql){return {bind(...args){const s=sqlite.prepare(sql);return 
 const get=async(path,env={DB:db})=>{const res=await app.fetch(new Request('https://example.test'+path),env);assert.equal(res.status,200);return res.json()};
 const a=await get('/api/archive');assert.equal(a.storage,'database');assert.equal(a.overall,5052);assert.equal(a.count,5052);assert.equal(a.rows.length,25);
 const b=await get('/api/archive?page=2');assert.equal(b.storage,'database');assert.notEqual(a.rows[0].lot,b.rows[0].lot);assert.equal((await get('/api/archive/status')).rows,5052);
-const all=await get('/api/search');assert.equal(all.totalIndexed,23843);assert.equal(all.facets.archive,5052);assert.equal(all.storage.archive,'database');assert.equal(all.rows.length,25);assert.equal(all.kinds.length,15);
+const all=await get('/api/search');assert.equal(all.totalIndexed,25236);assert.equal(all.facets.archive,5052);assert.equal(all.storage.archive,'database');assert.equal(all.rows.length,25);assert.equal(all.kinds.length,15);
 const hit=await get('/api/search?q=241210083424075&kind=archive');assert.equal(hit.count,1);assert.equal(hit.rows[0].id,'241210083424075');assert.match(hit.rows[0].source,/^https:\/\//);assert.equal(hit.rows[0].value,3772160000);
 const date=await get('/api/search?year=2025&kind=archive');assert.equal(date.count,5052);assert.equal((await get('/api/search?q=not-a-real-record-123xyz')).count,0);
-assert.equal((await get('/api/archive',{})).storage,'snapshot');assert.equal((await get('/api/search',{})).totalIndexed,23843);
+assert.equal((await get('/api/archive',{})).storage,'snapshot');assert.equal((await get('/api/search',{})).totalIndexed,25236);
 assert.equal((await get('/api/search?kind=cpi')).rows[0].unit,'index (previous month = 100)');
 console.log('Unified search, SQLite archive migration, reconciliation, pagination, exact lookup, filters and fallback passed.');
