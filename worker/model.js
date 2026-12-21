@@ -4,7 +4,8 @@ function modelStudy(records,cases,reportRows,options={}){
  const valid=records.filter(r=>r.kind==="contract"&&Number.isFinite(r.amount)&&r.amount>0&&r.date&&r.buyer&&r.supplier&&r.method);
  const groups=new Map();for(const r of valid){if(!groups.has(r.method))groups.set(r.method,[]);groups.get(r.method).push(r)}
  const result={total:valid.length,cohorts:[],rows:[],synthetic:[],splitMethod:"Chronological, disjoint dates within each procurement method",seed:seedValue};
- const positiveLots=new Set(cases.filter(r=>r.outcome==="breach").flatMap(r=>r.lots));
+ const fullLot=v=>typeof v==="string"&&/^\d{12,17}$/.test(v);
+ const positiveLots=new Set(cases.filter(r=>r.outcome==="breach").flatMap(r=>Array.isArray(r.lots)?r.lots:[]).filter(fullLot));
  const contractLots=new Set(valid.map(r=>String(r.id)));const reportLots=new Set(reportRows.filter(r=>r.lot).map(r=>String(r.lot)));
  result.evidence={proceduralLots:positiveLots.size,contractMatches:[...positiveLots].filter(l=>contractLots.has(l)).length,reportMatches:[...positiveLots].filter(l=>reportLots.has(l)).length,heldoutMatches:0};
  const median=a=>{let b=[...a].sort((x,y)=>x-y);return (b[Math.floor((b.length-1)/2)]+b[Math.floor(b.length/2)])/2};
