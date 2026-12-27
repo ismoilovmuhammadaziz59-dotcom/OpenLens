@@ -2,7 +2,7 @@
 
 Public procurement research and transparency platform for Uzbekistan.
 
-**[Explore the live platform](https://openlens-civic-data.devotedimpala64.chatgpt.site)** · English / Uzbek / Russian
+**[Explore the live platform](https://openlens.uz/)** · English / Uzbek / Russian
 
 ## Purpose
 

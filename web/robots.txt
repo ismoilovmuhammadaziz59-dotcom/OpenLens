@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /mcp
-Sitemap: https://openlens-three.vercel.app/sitemap.xml
+Sitemap: https://openlens.uz/sitemap.xml
