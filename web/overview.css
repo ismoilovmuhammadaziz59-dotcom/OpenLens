@@ -38,11 +38,8 @@ html .overview .command-hero{
  background-image:linear-gradient(#71b6ff10 1px,transparent 1px),linear-gradient(90deg,#71b6ff10 1px,transparent 1px);
  background-size:32px 32px;mask-image:linear-gradient(90deg,black,transparent 58%)
 }
-.overview .photo-credit{
- position:absolute;right:14px;bottom:14px;background:#050e1dbf;color:#eff5ff;text-decoration:none;
- border:1px solid #ffffff35;border-radius:6px;font:500 11px/1.35 system-ui,sans-serif;padding:5px 8px
-}
-.overview .photo-credit:hover{text-decoration:underline;background:#0c1528}
+.overview footer .source-photo{color:var(--muted);text-underline-offset:3px}
+.overview footer .source-photo:hover{color:var(--accent)}
 .overview .command-hero>div{width:100%}
 .overview .command-hero .eyebrow{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:1.95px;color:var(--accent);font-weight:700}
 .overview .eyebrow:before{content:"";width:23px;height:2px;background:currentColor}
@@ -129,7 +126,6 @@ html .overview .bench-fill:not(.actual){background:var(--teal)}
  html .overview .command-hero{padding:clamp(144px,41vw,218px) 18px 20px;min-height:0}
  .overview .command-hero:before{background:linear-gradient(180deg,transparent 16%,#0d1d3a 100%),url(amir-temur-square.jpg) center 8%/cover no-repeat;bottom:auto;height:clamp(166px,47vw,242px)}
  .overview .command-hero:after{display:none}
- .overview .photo-credit{top:10px;left:10px;right:auto;bottom:auto;font-size:10px}
  html .overview .command-hero h1{font-size:clamp(30px,8.85vw,43px);margin:10px 0}
  .overview .command-hero .eyebrow{font-size:9px;letter-spacing:1.2px;gap:6px}
  .overview .eyebrow:before{width:15px}
