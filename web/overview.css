@@ -31,6 +31,7 @@ html .overview .command-hero{
 .overview .command-hero:before{
  position:absolute;inset:0;content:"";z-index:-1;
  background:linear-gradient(90deg,#0d1d3a 0%,#11284b 35%,#0c1e3be8 43%,#0e1c38ac 55%,#0c183122 72%,transparent 100%),
+ /* Photo source: Kvazar Agency, https://www.pinterest.com/pin/806285139583608507/ */
  url(amir-temur-square.jpg) right 13% / max(65%,620px) auto no-repeat
 }
 .overview .command-hero:after{
@@ -38,8 +39,6 @@ html .overview .command-hero{
  background-image:linear-gradient(#71b6ff10 1px,transparent 1px),linear-gradient(90deg,#71b6ff10 1px,transparent 1px);
  background-size:32px 32px;mask-image:linear-gradient(90deg,black,transparent 58%)
 }
-.overview footer .source-photo{color:var(--muted);text-underline-offset:3px}
-.overview footer .source-photo:hover{color:var(--accent)}
 .overview .command-hero>div{width:100%}
 .overview .command-hero .eyebrow{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:1.95px;color:var(--accent);font-weight:700}
 .overview .eyebrow:before{content:"";width:23px;height:2px;background:currentColor}
